@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>hints</title>
+    <style>
+      body { margin: 16px; font: 16px/20px sans-serif; }
+      #cover { position: fixed; top: 600px; left: 0; width: 400px; height: 100px; background: #fff; }
+      #covered { position: absolute; top: 620px; left: 16px; }
+      #below { display: block; margin-top: 3000px; }
+      .dropdown-submenu {
+        list-style: none;
+        > .dropdown-menu { display: none; }
+        &:hover > .dropdown-menu { display: block; }
+      }
+    </style>
+    <script>
+      window.events = [];
+      window.siteKeys = [];
+      document.addEventListener('keydown', (event) => siteKeys.push(event.code));
+    </script>
+  </head>
+  <body>
+    <p><a id="link" href="#picked" onclick="events.push('link')">link</a></p>
+    <p><button id="button" onmousedown="events.push('down')" onclick="events.push('button')">button</button></p>
+    <p><input id="field" /></p>
+    <p><a id="external" href="vim.html">external</a></p>
+    <p><span id="role" role="button" onclick="events.push('role')">role button</span></p>
+    <p><svg width="20" height="20"><a id="svg-link" href="vim.html#svg"><rect width="20" height="20" /></a></svg></p>
+    <div class="ts-wrapper">
+      <div id="ts-control" style="cursor: pointer; border: 1px solid #000; width: 200px" onmousedown="events.push('select')">
+        <span>at238.pyn.ru</span><input style="position: absolute; left: -10000px; opacity: 0; width: 4px" />
+      </div>
+    </div>
+    <p><a id="toggle" class="dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true">jane.doe</a></p>
+    <ul>
+      <li class="dropdown-submenu">
+        <a id="submenu" class="dropdown-item"><strong>Logs</strong></a> <a name="fragment">fragment</a>
+        <ul class="dropdown-menu"><li><a id="log-item" href="#log">build log</a></li></ul>
+      </li>
+    </ul>
+    <div id="row" style="cursor: pointer; padding: 4px"><span>row text</span> <button id="row-button" onclick="events.push('row')">open</button></div>
+    <div id="editor" contenteditable="true">note <span id="chip" role="checkbox" contenteditable="false" onclick="events.push('chip')">chip</span></div>
+    <p><video id="clip" muted width="80" height="20"></video> <button id="play-clip" onclick="document.getElementById('clip').play()">play</button></p>
+    <p>
+      <input type="checkbox" id="hidden-box" style="position: absolute; width: 0; height: 0; opacity: 0" onchange="events.push('hidden-box')" />
+      <label for="hidden-box">Feature</label>
+    </p>
+    <p style="position: relative">
+      <input type="checkbox" id="drawn-box" onchange="events.push('drawn-box')" />
+      <span style="position: absolute; left: 0; top: 0; width: 20px; height: 20px; border: 1px solid #000; background: #fff"></span>
+      <label for="drawn-box">HH</label>
+    </p>
+    <script>
+      document.getElementById('toggle').addEventListener('click', () => events.push('toggle'));
+      document.getElementById('submenu').addEventListener('click', () => events.push('submenu'));
+    </script>
+    <dialog id="dialog"><button id="dialog-button" onclick="events.push('dialog')">ok</button></dialog>
+    <a id="hidden" href="#hidden" style="display: none">hidden</a>
+    <a id="covered" href="#covered">covered</a>
+    <div id="cover"></div>
+    <a id="below" href="#below">below</a>
+  </body>
+</html>

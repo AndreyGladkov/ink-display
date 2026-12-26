@@ -1,0 +1,38 @@
+::highlight(ink-display-search) {
+  background-color: #ccc;
+  color: #000;
+}
+
+::highlight(ink-display-search-current) {
+  background-color: #000;
+  color: #fff;
+}
+
+/* A dark page is shown through invert(1) on the root, so its highlights are
+   given the opposite shades to look the same as on a light page. */
+html[data-ink-display='dark'] ::highlight(ink-display-search) {
+  background-color: #333;
+  color: #fff;
+}
+
+html[data-ink-display='dark'] ::highlight(ink-display-search-current) {
+  background-color: #fff;
+  color: #000;
+}
+
+/* Room for the page buttons, 56px buttons under a 2px rule, so the end of the
+   page can be scrolled out from under them and the site's bottom bars stand
+   above them. */
+html[data-ink-pager] {
+  --ink-display-pager-height: calc(58px + env(safe-area-inset-bottom));
+}
+
+[data-ink-pager-room]::after {
+  content: '' !important;
+  display: block !important;
+  height: var(--ink-display-pager-height) !important;
+}
+
+html[data-ink-pager] [data-ink-lifted] {
+  translate: 0 calc(-1 * var(--ink-display-pager-height)) !important;
+}

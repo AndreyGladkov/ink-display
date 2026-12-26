@@ -1,0 +1,9 @@
+node_modules
+.output
+.wxt
+web-ext-artifacts
+test-results
+playwright-report
+theme/Cached Theme.pak
+.DS_Store
+store/**/*.zip

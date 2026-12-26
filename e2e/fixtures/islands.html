@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>islands</title>
+    <style>
+      body { margin: 16px; font: 16px sans-serif; background: #fff; color: #000; }
+      #header { position: relative; background: #000; color: #888; padding: 8px; border-bottom: 1px solid #333; }
+      #menu { position: absolute; top: 100%; left: 8px; z-index: 10; background: #222; color: #fff; padding: 8px; }
+      #card { background: #fff; color: #000; padding: 8px; }
+      #button { background: #222; color: #fff; padding: 4px; }
+      #divider { background: #000; height: 2px; }
+      #hover-link { color: #42526e; padding: 4px; }
+      #hover-link:hover { background: #505f79; color: #a5adba; }
+      .sidebar-item { display: block; padding: 4px; color: #42526e; transition: background-color 150ms; }
+      .sidebar-item:hover { background: #ebecf0; }
+      .filter-item { display: block; padding: 8px; color: #333; text-decoration: none; outline: none; }
+      .filter-item:focus { background: #444; color: #fff; }
+      #search-form:focus-within { background: #222; color: #fff; }
+      #tab { background: transparent; color: #5f6368; border: 0; padding: 6px; }
+      #tab[aria-selected='true'] { background: #1a73e8; color: #fff; }
+      #submit { background: #0b57d0; color: #fff; border: 0; padding: 6px; }
+      #submit:disabled { background: #fff; color: #bbb; }
+    </style>
+  </head>
+  <body>
+    <div id="header">
+      <span id="title">dark header</span>
+      <span id="nav-item" style="background: rgba(255, 255, 255, 0.1); padding: 4px">
+        <svg id="nav-icon" width="16" height="16"><rect width="16" height="16" fill="#fff" /></svg>
+      </span>
+      <svg id="icon" width="16" height="16"><circle cx="8" cy="8" r="6" fill="#fff" /></svg>
+      <button
+        id="labelled-icon"
+        style="border: 0; padding: 0 0 0 20px; color: #fff; background: transparent url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%23fff%22/%3E%3C/svg%3E') no-repeat left center"
+      >
+        label
+      </button>
+      <img id="photo" src="photo.png" width="64" height="64" alt="" />
+      <img id="avatar" src="avatar.jpg" width="32" height="32" alt="" />
+      <img
+        id="whitened-logo"
+        src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%23000%22/%3E%3C/svg%3E"
+        style="filter: brightness(0) invert(1)"
+        width="16"
+        height="16"
+        alt=""
+      />
+      <div id="card"><p id="card-text">light card inside the dark header</p></div>
+      <div id="menu"><a id="menu-item" href="#picked" onclick="window.picked = true">menu item</a></div>
+      <div id="pinned" style="position: fixed; top: 0; right: 0; background: #000; color: #fff">pinned</div>
+    </div>
+    <div id="divider"></div>
+    <p><span id="button">dark button</span></p>
+    <p id="plain">plain text</p>
+    <p><a id="scripted-item" class="dropdown-item"><strong id="scripted-label">Logs</strong></a> <a id="anchor" name="anchor">anchor</a></p>
+    <p><a id="hover-link" href="#tasks">tasks <span id="hover-label">menu</span></a></p>
+    <nav><a id="sidebar-board" class="sidebar-item" href="#board">board</a><a id="sidebar-releases" class="sidebar-item" href="#releases">releases</a></nav>
+    <div><a id="filter-xhh" class="filter-item" href="#xhh"><b>xhh</b><br /><span id="filter-count">76 instances</span></a></div>
+    <form id="search-form"><label id="search-label" for="search-field">Find</label> <input id="search-field" /></form>
+    <div role="tablist"><button id="tab" role="tab" aria-selected="false">Overview</button> <button id="submit" disabled>Send</button></div>
+    <dialog id="dialog"><p>dialog text</p></dialog>
+    <dialog id="fixed-dialog">
+      <p id="fixed-dialog-text">dialog with a pinned button</p>
+      <button id="fixed-close" style="position: fixed; top: 0; left: 0">close</button>
+    </dialog>
+    <p id="themed">themed by a stylesheet</p>
+    <div id="banner" style="position: fixed; bottom: 0; left: 0; right: 0; background: rgba(0, 0, 0, 0.85); color: #fff">
+      we use cookies
+    </div>
+  </body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>basic</title>
+    <script>
+      window.adaptedBeforeScripts = document.documentElement.hasAttribute('data-ink-display');
+    </script>
+    <style>
+      body { margin: 16px; font: 16px sans-serif; background: #fff; color: #000; }
+      #low { color: #bbb; }
+      #colored { color: #dd0000; background: #00aa00; }
+      #oklch { color: oklch(0.85 0 0); }
+      #faded { opacity: 0.4; }
+      #card { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); padding: 8px; }
+      #crisp { box-shadow: 0 0 0 1px #ccc; }
+      #inset { box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.3); }
+      #glow { text-shadow: 0 0 4px #f00; }
+      #drop-tinted { filter: sepia(0.5) drop-shadow(0 2px 4px #000); width: 20px; height: 20px; }
+      #still { color: #000; }
+      #drop { filter: drop-shadow(0 2px 4px #000); width: 20px; height: 20px; background: #000; }
+      #gradient { background: linear-gradient(#000, #333); color: #fff; }
+      #gradient-text { background: linear-gradient(90deg, #f00, #00f); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+      #photo-bg { background: url(photo.png); width: 128px; height: 128px; }
+      #spinner { animation: spin 1s linear infinite; width: 10px; height: 10px; }
+      #fade { transition: opacity 0.5s; }
+      #fade.hidden { opacity: 0; }
+      #late { margin-top: 3000px; color: #bbb; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+  </head>
+  <body>
+    <video id="auto" autoplay muted playsinline width="160" height="90"></video>
+    <video id="manual" muted playsinline width="160" height="90"></video>
+    <button id="play-manual" onclick="document.getElementById('manual').play()">play</button>
+    <button id="play-auto" onclick="document.getElementById('auto').play()">play autoplay</button>
+    <p id="plain">plain black text</p>
+    <p id="prose">Read <a id="text-link" href="#docs" style="color: #0645ad; text-decoration: none">the docs</a> first, <a id="underlined-link" href="#faq">the faq</a> next.</p>
+    <nav><a id="nav-link" href="#home" style="color: #1c58d9; text-decoration: none">Home</a></nav>
+    <ul id="post" style="color: #3d3c40">
+      <li><a id="list-link" href="#issue" style="color: #2389d7; text-decoration: none">PORTFOLIO-60100</a></li>
+      <li><a id="plain-item" href="#item" style="text-decoration: none; color: inherit">menu item</a></li>
+    </ul>
+    <p id="low">light gray text</p>
+    <p id="colored">red on green</p>
+    <p id="tint" style="background: #e6ffec">added line tint</p>
+    <p style="background: #e6ffec"><span id="tint-code" style="color: #0b3d1a">dark green code</span></p>
+    <p id="tip" style="color: #ccc">tooltip text</p>
+    <div id="styled"><p id="styled-text">text that inherits its colour</p></div>
+    <div id="tint-swap" style="background: #fdd; padding: 4px"><span id="tint-swap-child" style="background: #aaf">nested</span></div>
+    <div id="tint-card" style="background: #fde0e0"><span id="nested-button" style="background: #222; color: #fff">go</span></div>
+    <p id="badge" style="background: #555; color: #fff">dark badge</p>
+    <p id="oklch">oklch gray text</p>
+    <p id="faded">faded text</p>
+    <p id="invisible" style="opacity: 0; color: #eee">hidden on purpose</p>
+    <div style="opacity: 0.35"><p id="faded-parent">text in a faded block</p></div>
+    <div id="card">card</div>
+    <div id="crisp">crisp border</div>
+    <div id="inset">inset</div>
+    <p id="glow">glowing</p>
+    <div id="drop"></div>
+    <p id="gradient">white text on gradient</p>
+    <p id="gradient-text">gradient text</p>
+    <div id="photo-bg"></div>
+    <div id="spinner"></div>
+    <p id="fade">fading</p>
+    <p id="still">never animated</p>
+    <div id="drop-tinted"></div>
+    <table id="neutral-box" style="background: #fafafa">
+      <tr id="added-row"><td style="background: #d1f8d9">9</td><td style="background: #e6ffec">+ added line</td></tr>
+      <tr id="forgejo-row" style="background: #e6ffec"><td style="background: #d1f8d9">9</td><td style="background: #e6ffec">+ added <span id="changed-word" style="background: #abf2bc">word</span></td></tr>
+      <tr id="deleted-row" style="background: #ffebe9"><td style="background: #ffd7d5">8</td><td style="background: #ffebe9">- removed line</td></tr>
+      <tr id="mixed-row"><td>10</td><td id="mixed-cell" style="background: #e6ffec">one tinted cell</td></tr>
+    </table>
+    <p id="late">far below</p>
+    <script>
+      const canvas = document.createElement('canvas');
+      canvas.width = 160;
+      canvas.height = 90;
+      const context = canvas.getContext('2d');
+      setInterval(() => {
+        context.fillStyle = `hsl(${Date.now() % 360} 50% 50%)`;
+        context.fillRect(0, 0, 160, 90);
+      }, 50);
+      const video = document.getElementById('auto');
+      video.addEventListener('play', () => (window.videoStarted = true));
+      video.srcObject = canvas.captureStream(10);
+      document.getElementById('manual').srcObject = canvas.captureStream(10);
+    </script>
+  </body>
+</html>

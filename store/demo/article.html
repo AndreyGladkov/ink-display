@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Field Notes</title>
+    <style>
+      body { margin: 0; font: 18px/1.6 Georgia, serif; color: #6b7280; background: #f8fafc; }
+      header { display: flex; align-items: center; gap: 28px; padding: 14px 32px; background: #1e293b; color: #cbd5e1; font: 15px system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+      header b { color: #fff; font-size: 20px; letter-spacing: .5px; }
+      header svg { vertical-align: middle; }
+      header a { color: #94a3b8; text-decoration: none; }
+      .hero { padding: 40px 32px; background: linear-gradient(120deg, #7c3aed, #db2777 60%, #f59e0b); color: #fff; font: 600 30px/1.25 system-ui, sans-serif; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+      .hero small { display: block; margin-top: 10px; font: 16px system-ui, sans-serif; opacity: .85; }
+      main { max-width: 760px; margin: 0 auto; padding: 24px 32px 120px; }
+      a { color: #2563eb; text-decoration: none; }
+      .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #dcfce7; color: #16a34a; font: 13px system-ui, sans-serif; }
+      .card { margin: 24px 0; padding: 18px 22px; border-radius: 14px; background: #fff; box-shadow: 0 10px 30px rgba(15,23,42,.15); color: #94a3b8; }
+      .card h3 { margin: 0 0 6px; color: #475569; font: 600 18px system-ui, sans-serif; }
+      button { padding: 10px 22px; border: 0; border-radius: 10px; background: linear-gradient(#22c55e, #15803d); color: #fff; font: 600 15px system-ui, sans-serif; box-shadow: 0 6px 14px rgba(21,128,61,.45); }
+      .chart { display: block; margin: 20px 0; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="#fff" /></svg> Field Notes</b>
+      <a href="#">Essays</a><a href="#">Gear</a><a href="#">Archive</a><a href="#">About</a>
+    </header>
+    <div class="hero">Why paper-like screens change how we read<small>A long read · 12 min</small></div>
+    <main>
+      <p><span class="tag">Reading</span></p>
+      <p>Electronic paper reflects light instead of emitting it, so a page looks the same under a desk lamp as it does in direct sun. The trade-off is colour and speed: most panels show sixteen shades of gray, and every redraw costs a visible flash. Pages designed for bright, fast screens often turn into <a href="#">pale gray text</a> on gray, with shadows and gradients that smear into noise.</p>
+      <div class="card">
+        <h3>What makes a page readable</h3>
+        Strong contrast between text and paper, clear edges instead of soft shadows, and no motion that forces the panel to redraw.
+      </div>
+      <svg class="chart" width="680" height="150" viewBox="0 0 680 150">
+        <rect x="10" y="60" width="90" height="80" fill="#f97316" /><rect x="120" y="30" width="90" height="110" fill="#0ea5e9" />
+        <rect x="230" y="80" width="90" height="60" fill="#a855f7" /><rect x="340" y="20" width="90" height="120" fill="#10b981" />
+        <rect x="450" y="50" width="90" height="90" fill="#ef4444" /><rect x="560" y="95" width="90" height="45" fill="#eab308" />
+      </svg>
+      <p>Long articles benefit most. Turning a page with a key or a tap, rather than scrolling, keeps the panel still while you read and lets the eye find its place after each turn.</p>
+      <p><button>Subscribe</button></p>
+      <p>Search, links and menus should all be reachable without a mouse, because many e-ink devices are used with a keyboard or a few hardware buttons.</p>
+      <p>The best e-ink setup is one you forget about: the page simply looks like print.</p>
+    </main>
+  </body>
+</html>

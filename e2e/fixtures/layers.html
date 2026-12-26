@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>layers</title>
+    <style>
+      body { margin: 16px; font: 16px sans-serif; background: #fff; color: #000; min-height: 100vh; }
+      body.dark { background: #111; color: #ccc; }
+      #text { color: #bbb; }
+      body.dark #text { color: #444; }
+      #fixed-dialog { background: #222; color: #ddd; }
+      #picker { position: relative; display: inline-block; }
+      #ghost { position: absolute; inset: 0; opacity: 0.0001; color: #bbb; }
+      #cutout { background: url('data:image/webp;base64,UklGRg==') 0 0 / 120px 120px no-repeat; width: 120px; height: 120px; }
+    </style>
+    <script>
+      customElements.define(
+        'modal-box',
+        class extends HTMLElement {
+          constructor() {
+            super();
+            this.attachShadow({ mode: 'open' }).innerHTML = '<dialog><button>ok</button></dialog>';
+          }
+        },
+      );
+      customElements.define(
+        'sealed-box',
+        class extends HTMLElement {
+          #root;
+          constructor() {
+            super();
+            this.#root = this.attachShadow({ mode: 'closed' });
+            this.#root.innerHTML = '<dialog><button>ok</button></dialog>';
+          }
+          open() {
+            this.#root.querySelector('dialog').showModal();
+          }
+          close() {
+            this.#root.querySelector('dialog').close();
+          }
+          holds(selector) {
+            return this.#root.querySelector(selector) !== null;
+          }
+          get dialogFilter() {
+            return getComputedStyle(this.#root.querySelector('dialog')).filter;
+          }
+        },
+      );
+    </script>
+  </head>
+  <body>
+    <script>
+      document.body.className = location.hash.slice(1);
+    </script>
+    <p id="text">page text</p>
+    <span id="picker"><span id="custom-select">custom select</span><select id="ghost"><option>one</option></select></span>
+    <div id="cutout"><span>caption</span></div>
+    <dialog id="outer">
+      <button>outer</button>
+      <dialog id="inner"><button>inner</button></dialog>
+    </dialog>
+    <dialog id="fixed-dialog">
+      <p id="fixed-dialog-text">dialog with a pinned button</p>
+      <button id="fixed-close" style="position: fixed; top: 0; left: 0">close</button>
+    </dialog>
+    <modal-box id="component"></modal-box>
+    <sealed-box id="sealed"></sealed-box>
+  </body>
+</html>

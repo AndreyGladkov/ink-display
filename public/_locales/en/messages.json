@@ -1,0 +1,13 @@
+{
+  "extName": { "message": "Ink Display" },
+  "extDescription": { "message": "Adapts web pages for e-ink screens: grayscale, readable contrast, no shadows, no animations. Toggle with Alt+Shift+E." },
+  "titleOn": { "message": "Ink Display: on" },
+  "titleOff": { "message": "Ink Display: off" },
+  "vimNavigation": { "message": "Vim navigation: hjkl turn pages" },
+  "monochrome": { "message": "Pure black and white: no gray fills, blocks in a dotted frame, buttons in a solid one" },
+  "searchNotFound": { "message": "No matches" },
+  "pageButtons": { "message": "Page buttons at the bottom of the screen: a tap turns a page, a long press goes to the start or the end" },
+  "pagePrevious": { "message": "Previous page" },
+  "pageNext": { "message": "Next page" },
+  "optionsTitle": { "message": "Ink Display settings" }
+}

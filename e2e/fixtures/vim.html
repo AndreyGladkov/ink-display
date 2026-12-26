@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>vim</title>
+    <style>
+      html { scroll-behavior: smooth; }
+      body { margin: 0; font: 16px/20px sans-serif; width: 5000px; height: 10000px; }
+      #header { position: sticky; top: 0; height: 60px; background: #fff; }
+      #footer { position: fixed; bottom: 0; left: 0; right: 0; height: 40px; background: #fff; }
+      #field { position: fixed; top: 300px; left: 300px; }
+    </style>
+    <script>
+      window.siteKeys = [];
+      document.addEventListener('keydown', (event) => window.siteKeys.push(event.code));
+    </script>
+  </head>
+  <body>
+    <div id="header">header</div>
+    <p>text</p>
+    <input id="field" />
+    <div id="footer">footer</div>
+  </body>
+</html>

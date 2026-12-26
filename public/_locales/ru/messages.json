@@ -1,0 +1,13 @@
+{
+  "extName": { "message": "Ink Display" },
+  "extDescription": { "message": "Адаптирует страницы под e-ink экран: оттенки серого, читаемый контраст, без теней и анимаций. Включение и выключение — Alt+Shift+E." },
+  "titleOn": { "message": "Ink Display: включён" },
+  "titleOff": { "message": "Ink Display: выключен" },
+  "vimNavigation": { "message": "Vim-навигация: hjkl листают страницу" },
+  "monochrome": { "message": "Чистый ч/б: без серых заливок, блоки в пунктирной рамке, кнопки в сплошной" },
+  "searchNotFound": { "message": "Не найдено" },
+  "pageButtons": { "message": "Кнопки листания внизу экрана: нажатие листает страницу, долгое нажатие — в начало или в конец" },
+  "pagePrevious": { "message": "Предыдущая страница" },
+  "pageNext": { "message": "Следующая страница" },
+  "optionsTitle": { "message": "Настройки Ink Display" }
+}

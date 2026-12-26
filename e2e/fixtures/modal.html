@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>modal</title>
+    <style>
+      body { margin: 0; font: 20px sans-serif; background: #fff; color: #222; }
+      body.dark { background: #111; color: #ccc; }
+      main { padding: 40px; min-height: 100vh; }
+      #backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); }
+      #panel { position: fixed; top: 20px; right: 20px; bottom: 20px; width: 30vw; background: #fff; color: #222; padding: 20px; }
+    </style>
+  </head>
+  <body>
+    <main><p id="content">page content under the modal</p></main>
+    <script>
+      window.openModal = () => {
+        const backdrop = document.createElement('div');
+        backdrop.id = 'backdrop';
+        const panel = document.createElement('div');
+        panel.id = 'panel';
+        panel.textContent = 'choose a city';
+        document.body.append(backdrop, panel);
+      };
+      if (location.hash === '#open') openModal();
+      if (location.hash === '#dark') { document.body.className = 'dark'; openModal(); }
+    </script>
+  </body>
+</html>

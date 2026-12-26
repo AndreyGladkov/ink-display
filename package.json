@@ -1,0 +1,30 @@
+{
+  "name": "ink-display",
+  "private": true,
+  "version": "0.1.2",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox",
+    "build:ink-browser": "wxt build -b firefox --mode ink-browser",
+    "zip": "wxt zip && wxt zip -b firefox",
+    "postinstall": "wxt prepare",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "wxt build && playwright test",
+    "lint:firefox": "wxt build -b firefox && web-ext lint -s .output/firefox-mv3",
+    "icons": "node scripts/render-icons.ts",
+    "zip:theme": "mkdir -p .output && rm -f .output/ink-display-theme.zip && cd theme && zip -qr ../.output/ink-display-theme.zip . -x 'Cached Theme.pak'"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.0",
+    "vitest": "^5.1.1",
+    "web-ext": "^10.8.0",
+    "wxt": "^0.21.5"
+  }
+}

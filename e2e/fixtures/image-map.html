@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>image map</title>
+    <style>
+      body { margin: 16px; }
+      img { border: 4px solid #000; }
+    </style>
+  </head>
+  <body>
+    <img src="photo.png" width="200" height="100" usemap="#regions" alt="" />
+    <map name="regions">
+      <area id="left" shape="rect" coords="0,0,100,100" href="#left" alt="left" />
+      <area id="right" shape="circle" coords="150,50,40" href="#right" alt="right" />
+    </map>
+  </body>
+</html>

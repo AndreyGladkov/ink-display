@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>backdrop</title>
+    <style>
+      body { margin: 16px; font: 16px sans-serif; background: #fefefe; color: #000; }
+      .button { position: relative; z-index: 0; border: 0; border-radius: 6px; padding: 8px 16px; background: transparent; color: #fff; }
+      .button::before,
+      .button::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
+      .button::before { background-color: oklch(0.55 0.2308 256.91); }
+      .button::after { box-shadow: 0 0 0 8px transparent; }
+      #overlay-badge { position: relative; padding: 8px; color: #000; }
+      #overlay-badge::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 255, 0.2); }
+    </style>
+  </head>
+  <body>
+    <button id="primary" class="button">Add Credentials</button>
+    <div id="overlay-badge">covered by a layer above its text</div>
+  </body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kettle &amp; Co</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #8a7f78; background: #fff7ed; }
+      header { position: sticky; top: 0; z-index: 1; display: flex; gap: 26px; align-items: center; padding: 16px 36px; background: rgba(255, 255, 255, .8); backdrop-filter: blur(12px); box-shadow: 0 6px 24px rgba(124, 45, 18, .15); }
+      header b { margin-right: auto; color: #9a3412; font-size: 22px; }
+      header a { color: #c2410c; text-decoration: none; }
+      .hero { padding: 58px 36px; background: linear-gradient(110deg, #fb923c, #f43f5e, #a855f7, #fb923c); background-size: 300% 100%; color: #fff; animation: drift 6s linear infinite; }
+      .hero h1 { margin: 0; font-size: 42px; text-shadow: 0 4px 16px rgba(0, 0, 0, .35); }
+      .ticker { overflow: hidden; padding: 9px 0; background: #7c2d12; color: #fed7aa; white-space: nowrap; }
+      .ticker span { display: inline-block; animation: slide 14s linear infinite; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px; max-width: 1100px; margin: 0 auto; padding: 34px 36px 80px; }
+      .card { padding: 18px; border-radius: 18px; background: #fff; box-shadow: 0 14px 34px rgba(124, 45, 18, .16); }
+      .card svg { display: block; width: 100%; height: 150px; border-radius: 12px; background: linear-gradient(140deg, #ffedd5, #fecdd3); animation: float 2.4s ease-in-out infinite alternate; }
+      .card h3 { margin: 14px 0 2px; color: #7c2d12; }
+      .card p { display: flex; justify-content: space-between; margin: 0 0 12px; }
+      button { width: 100%; padding: 11px; border: 0; border-radius: 12px; background: linear-gradient(#fb923c, #ea580c); color: #fff; font: 600 15px system-ui, sans-serif; box-shadow: 0 8px 18px rgba(234, 88, 12, .4); cursor: pointer; }
+      dialog { width: 380px; padding: 28px; border: 0; border-radius: 20px; color: #8a7f78; box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
+      dialog::backdrop { background: rgba(67, 20, 7, .6); backdrop-filter: blur(6px); }
+      dialog h2 { margin: 0 0 8px; color: #7c2d12; }
+      @keyframes drift { to { background-position: -300% 0; } }
+      @keyframes slide { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
+      @keyframes float { to { transform: translateY(-10px); } }
+    </style>
+  </head>
+  <body>
+    <header><b>Kettle &amp; Co</b><a href="#">Kettles</a><a href="#">Teapots</a><a href="#">Cups</a><a href="#">Cart</a></header>
+    <div class="hero"><h1>The winter tea sale</h1>Warm colours, soft shadows and plenty of motion.</div>
+    <div class="ticker"><span>Free delivery on orders over $50 · New teapots every Friday · Gift wrapping at checkout</span></div>
+    <div class="grid" id="grid"></div>
+    <dialog id="cart">
+      <h2>Added to cart</h2>
+      <p id="added"></p>
+      <form method="dialog"><button>Continue shopping</button></form>
+    </dialog>
+    <script>
+      const products = [
+        ['Copper kettle', 64, '#ea580c'], ['Stone teapot', 48, '#64748b'], ['Garden teapot', 52, '#16a34a'], ['Night kettle', 71, '#4338ca'],
+        ['Rose teapot', 45, '#e11d48'], ['Lemon kettle', 58, '#eab308'], ['Sea teapot', 49, '#0891b2'], ['Plum kettle', 66, '#9333ea'],
+      ];
+      const grid = document.getElementById('grid');
+      for (const [name, price, color] of products) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <svg viewBox="0 0 200 150"><path d="M65 60 Q100 5 135 60" fill="none" stroke="${color}" stroke-width="7" /><path d="M140 82 L172 62 L166 58 L136 70Z" fill="${color}" /><path d="M60 62 H140 L150 120 Q100 134 50 120Z" fill="${color}" /><circle cx="100" cy="56" r="6" fill="${color}" /></svg>
+          <h3>${name}</h3><p><span>In stock</span><span>$${price}</span></p><button>Add to cart</button>`;
+        card.querySelector('button').addEventListener('click', () => {
+          document.getElementById('added').textContent = `${name}, $${price}`;
+          document.getElementById('cart').showModal();
+        });
+        grid.append(card);
+      }
+    </script>
+  </body>
+</html>

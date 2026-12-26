@@ -1,0 +1,21 @@
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>quirks</title>
+    <style>
+      body { margin: 0; font: 20px sans-serif; color: #222; }
+      main { padding: 40px; height: 4000px; }
+      #backdrop { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0, 0, 0, 0.7); }
+    </style>
+  </head>
+  <body>
+    <main><p>a long page without a doctype</p></main>
+    <script>
+      window.openModal = () => {
+        const backdrop = document.createElement('div');
+        backdrop.id = 'backdrop';
+        document.body.append(backdrop);
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>search</title>
+    <style>
+      html { scroll-behavior: smooth; }
+      body { margin: 16px; font: 16px/20px sans-serif; }
+      .far { margin-top: 2000px; }
+    </style>
+    <script>
+      window.siteKeys = [];
+      document.addEventListener('keydown', (event) => siteKeys.push(event.code));
+    </script>
+  </head>
+  <body>
+    <p id="first">A Needle at the top.</p>
+    <p id="split">Read the <a href="#docs">docs</a> first, then fly to New&nbsp;York.</p>
+    <p hidden>a needle nobody sees</p>
+    <input id="field" />
+    <p id="second" class="far">another needle further down</p>
+    <p id="third" class="far">the last needle</p>
+  </body>
+</html>

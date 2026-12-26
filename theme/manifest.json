@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_themeName__",
+  "description": "__MSG_themeDescription__",
+  "version": "0.1.0",
+  "default_locale": "en",
+  "icons": {
+    "128": "icon-128.png"
+  },
+  "theme": {
+    "colors": {
+      "frame": [255, 255, 255],
+      "frame_inactive": [255, 255, 255],
+      "frame_incognito": [255, 255, 255],
+      "frame_incognito_inactive": [255, 255, 255],
+      "background_tab": [255, 255, 255],
+      "background_tab_inactive": [255, 255, 255],
+      "background_tab_incognito": [255, 255, 255],
+      "background_tab_incognito_inactive": [255, 255, 255],
+      "toolbar": [200, 200, 200],
+      "toolbar_text": [0, 0, 0],
+      "toolbar_button_icon": [0, 0, 0],
+      "tab_text": [0, 0, 0],
+      "tab_background_text": [0, 0, 0],
+      "tab_background_text_inactive": [0, 0, 0],
+      "tab_background_text_incognito": [0, 0, 0],
+      "tab_background_text_incognito_inactive": [0, 0, 0],
+      "bookmark_text": [0, 0, 0],
+      "omnibox_background": [255, 255, 255],
+      "omnibox_text": [0, 0, 0],
+      "ntp_background": [255, 255, 255],
+      "ntp_text": [0, 0, 0],
+      "ntp_link": [0, 0, 0],
+      "ntp_header": [0, 0, 0]
+    },
+    "tints": {
+      "buttons": [-1, 0, 0]
+    }
+  }
+}

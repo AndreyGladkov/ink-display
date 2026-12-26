@@ -1,0 +1,232 @@
+/* The site's own filter of an element whose filter the adaptation replaces,
+   kept by the adapter; it must not pass on to the element's descendants. */
+@property --ink-display-site-filter {
+  syntax: '*';
+  inherits: false;
+}
+
+html[data-ink-display] {
+  --ink-display-ink: #000;
+  --ink-display-paper: #fff;
+  --ink-display-tint: #eee;
+  --ink-display-tint-warm: #ddd;
+  --ink-display-layer-filter: grayscale(1);
+  filter: grayscale(1) !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-ink-display='dark'] {
+  --ink-display-ink: #fff;
+  --ink-display-paper: #000;
+  --ink-display-tint: #111;
+  --ink-display-tint-warm: #222;
+  --ink-display-layer-filter: grayscale(1) invert(1);
+  filter: grayscale(1) invert(1) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] {
+  --ink-display-tint: var(--ink-display-paper);
+  --ink-display-tint-warm: var(--ink-display-paper);
+}
+
+html[data-ink-display] *,
+html[data-ink-display] *::before,
+html[data-ink-display] *::after {
+  /* A zero duration skips animations entirely, so animationend never fires and
+     modals waiting for it stay half-closed. A 1ms run with a negative delay still
+     fires the end events but already starts at 99.9%, so no frame shows the old
+     value. Transitions are not shortened here: a duration forced on every
+     element would make elements the site never animated run transitions and
+     fire their events; the adapter finishes the site's own as they start. */
+  animation-duration: 1ms !important;
+  animation-delay: -0.999ms !important;
+  animation-iteration-count: 1 !important;
+  text-shadow: none !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-ink-display] [data-ink-opaque] {
+  opacity: 1 !important;
+}
+
+html[data-ink-display] [data-ink-fix='ink'] {
+  color: var(--ink-display-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html[data-ink-display] [data-ink-fix='paper'] {
+  color: var(--ink-display-paper) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html[data-ink-display] [data-ink-mask][data-ink-fix='ink'] {
+  background-color: var(--ink-display-ink) !important;
+}
+
+html[data-ink-display] [data-ink-mask][data-ink-fix='paper'] {
+  background-color: var(--ink-display-paper) !important;
+}
+
+html[data-ink-display] [data-ink-paper] {
+  background-color: var(--ink-display-paper) !important;
+}
+
+html[data-ink-display] [data-ink-tint] {
+  background-color: var(--ink-display-tint) !important;
+}
+
+html[data-ink-display] [data-ink-tint='warm'] {
+  background-color: var(--ink-display-tint-warm) !important;
+}
+
+/* The surface of a button painted on a pseudo-element beneath its content is
+   repainted on that pseudo-element, which keeps the shape the site gave it. */
+html[data-ink-display] [data-ink-backdrop] {
+  background-color: transparent !important;
+}
+
+html[data-ink-display] [data-ink-backdrop='before'][data-ink-paper]::before,
+html[data-ink-display] [data-ink-backdrop='after'][data-ink-paper]::after {
+  background-color: var(--ink-display-paper) !important;
+}
+
+html[data-ink-display] [data-ink-backdrop='before'][data-ink-tint]::before,
+html[data-ink-display] [data-ink-backdrop='after'][data-ink-tint]::after {
+  background-color: var(--ink-display-tint) !important;
+}
+
+html[data-ink-display] [data-ink-backdrop='before'][data-ink-tint='warm']::before,
+html[data-ink-display] [data-ink-backdrop='after'][data-ink-tint='warm']::after {
+  background-color: var(--ink-display-tint-warm) !important;
+}
+
+html[data-ink-display] [data-ink-shadow='ring'] {
+  box-shadow: 0 0 0 1px var(--ink-display-ink) !important;
+}
+
+html[data-ink-display] [data-ink-shadow='none'] {
+  box-shadow: none !important;
+}
+
+html[data-ink-display] [data-ink-gradient] {
+  background-image: none !important;
+}
+
+html[data-ink-display] [data-ink-gradient='text'] {
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html[data-ink-display] [data-ink-drop-shadow] {
+  filter: var(--ink-display-site-filter, none) !important;
+}
+
+html[data-ink-display] :is([data-ink-media], [data-ink-icon='']) {
+  filter: var(--ink-display-site-filter,) invert(1) !important;
+}
+
+/* Blended with white, the photo comes out inverted, and the root filter of a
+   dark page turns it back; the content above it is left alone. */
+html[data-ink-display='dark'] [data-ink-photo] {
+  background-color: #fff !important;
+  background-blend-mode: difference !important;
+}
+
+html[data-ink-display] :is([data-ink-icon='background'], [data-ink-icon^='on-']) {
+  background-blend-mode: difference !important;
+}
+
+html[data-ink-display] [data-ink-icon='on-paper'] {
+  background-color: var(--ink-display-paper) !important;
+}
+
+html[data-ink-display] [data-ink-icon='on-tint'] {
+  background-color: var(--ink-display-tint) !important;
+}
+
+html[data-ink-display] [data-ink-icon='on-warm'] {
+  background-color: var(--ink-display-tint-warm) !important;
+}
+
+/* The top layer (modal dialogs, popovers, fullscreen) is painted outside the
+   root, so the root's filter does not reach it and it takes its own. The
+   extension's hints, search bar and page buttons are popovers drawn for the
+   screen as is. A layer the adapter splits takes the filter in its parts. */
+html[data-ink-display] :is(:modal, :popover-open, :fullscreen):not(ink-display-hints, ink-display-search, ink-display-pager, [data-ink-layer]) {
+  filter: grayscale(1) !important;
+}
+
+html[data-ink-display] :is(:modal, :popover-open, :fullscreen) [data-ink-layer='part'] {
+  filter: grayscale(1) !important;
+}
+
+html[data-ink-display] :is(:modal, :popover-open, :fullscreen) [data-ink-layer='part']:is([data-ink-media], [data-ink-icon='']) {
+  filter: var(--ink-display-site-filter,) invert(1) grayscale(1) !important;
+}
+
+html[data-ink-display='dark'] :is(:modal, :popover-open, :fullscreen):not(ink-display-hints, ink-display-search, ink-display-pager, [data-ink-layer], [data-ink-media]) {
+  filter: grayscale(1) invert(1) !important;
+}
+
+/* A split layer shows without the filter of the top layer, and its parts
+   with grayscale alone, so on a dark page it is painted as on a light one. */
+html[data-ink-display='dark'] :is(:modal, :popover-open, :fullscreen):is([data-ink-layer]),
+html[data-ink-display='dark'] :is(:modal, :popover-open, :fullscreen) [data-ink-layer] {
+  --ink-display-ink: #000;
+  --ink-display-paper: #fff;
+  --ink-display-tint: #eee;
+  --ink-display-tint-warm: #ddd;
+}
+
+html[data-ink-display='dark'][data-ink-monochrome] :is(:modal, :popover-open, :fullscreen):is([data-ink-layer]),
+html[data-ink-display='dark'][data-ink-monochrome] :is(:modal, :popover-open, :fullscreen) [data-ink-layer] {
+  --ink-display-tint: var(--ink-display-paper);
+  --ink-display-tint-warm: var(--ink-display-paper);
+}
+
+html[data-ink-display] [data-ink-link] {
+  text-decoration-line: underline !important;
+  text-decoration-color: currentColor !important;
+}
+
+html[data-ink-display] [data-ink-hover] {
+  outline: 1px dotted var(--ink-display-ink) !important;
+  outline-offset: -1px !important;
+}
+
+/* A border as faint as most sites draw them is lost on e-ink. Only the sides
+   shown are blackened: a transparent one keeps a gap the layout needs. */
+html[data-ink-display][data-ink-monochrome] [data-ink-border~='top'] {
+  border-top-color: var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-border~='right'] {
+  border-right-color: var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-border~='bottom'] {
+  border-bottom-color: var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-border~='left'] {
+  border-left-color: var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] :is([data-ink-frame='dotted'], [data-ink-frame='solid']) {
+  outline: 1px dotted var(--ink-display-ink) !important;
+  outline-offset: -1px !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-frame='solid'] {
+  outline-style: solid !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-hover] {
+  outline-width: 2px !important;
+  outline-offset: -2px !important;
+}
+
+[data-ink-still],
+[data-ink-still]::before,
+[data-ink-still]::after {
+  transition: none !important;
+}

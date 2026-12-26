@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Northwind Metrics</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; display: grid; grid-template-columns: 210px 1fr; min-height: 100vh; font: 16px/1.5 system-ui, sans-serif; background: #0b1020; color: #8592b0; }
+      aside { padding: 26px 18px; background: #111832; box-shadow: 6px 0 24px rgba(0, 0, 0, .5); }
+      aside b { display: block; margin: 0 12px 24px; color: #fff; font-size: 20px; }
+      aside a { display: block; margin-bottom: 4px; padding: 10px 12px; border-radius: 10px; color: #7180a5; text-decoration: none; }
+      aside a.current { background: linear-gradient(90deg, #6366f1, #8b5cf6); color: #fff; }
+      main { padding: 28px 32px; }
+      h1 { margin: 0 0 22px; color: #e2e8f0; font-size: 28px; }
+      .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+      .panel { padding: 18px 22px; border-radius: 16px; background: #151d3b; box-shadow: 0 14px 34px rgba(0, 0, 0, .45); }
+      .panel strong { display: block; color: #f8fafc; font-size: 32px; }
+      .up { color: #34d399; }
+      .down { color: #fb7185; }
+      .wide { margin-top: 18px; }
+      svg { display: block; width: 100%; height: auto; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: 11px 6px; border-bottom: 1px solid #232d52; text-align: left; }
+      th { color: #5c6a90; font-weight: 500; }
+      td:first-child { color: #dbe4f5; }
+      .badge { padding: 3px 11px; border-radius: 999px; background: #064e3b; color: #34d399; font-size: 14px; }
+      .badge.late { background: #4c0519; color: #fb7185; }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <b>Northwind</b>
+      <a class="current" href="#">Overview</a><a href="#">Orders</a><a href="#">Customers</a><a href="#">Reports</a><a href="#">Settings</a>
+    </aside>
+    <main>
+      <h1>Overview</h1>
+      <div class="tiles">
+        <div class="panel">Revenue<strong>$48,210</strong><span class="up">▲ 12.4%</span></div>
+        <div class="panel">Orders<strong>1,384</strong><span class="up">▲ 3.1%</span></div>
+        <div class="panel">Returns<strong>27</strong><span class="down">▼ 1.8%</span></div>
+      </div>
+      <div class="panel wide">
+        <svg viewBox="0 0 900 230">
+          <defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#8b5cf6" stop-opacity=".6" /><stop offset="1" stop-color="#8b5cf6" stop-opacity="0" /></linearGradient></defs>
+          <path d="M0 180 C90 150 130 90 210 110 S340 190 430 130 S590 40 680 70 S820 90 900 25 V230 H0Z" fill="url(#fill)" />
+          <path d="M0 180 C90 150 130 90 210 110 S340 190 430 130 S590 40 680 70 S820 90 900 25" fill="none" stroke="#a78bfa" stroke-width="4" />
+          <path d="M0 205 C120 190 200 170 300 175 S520 140 620 150 S800 120 900 110" fill="none" stroke="#22d3ee" stroke-width="4" />
+        </svg>
+      </div>
+      <div class="panel wide">
+        <table>
+          <tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr>
+          <tr><td>#20418</td><td>Harbor Books</td><td>$320.00</td><td><span class="badge">Shipped</span></td></tr>
+          <tr><td>#20417</td><td>Pine Street Cafe</td><td>$87.50</td><td><span class="badge late">Delayed</span></td></tr>
+          <tr><td>#20416</td><td>Studio Lumen</td><td>$1,140.00</td><td><span class="badge">Shipped</span></td></tr>
+          <tr><td>#20415</td><td>Oak &amp; Rye</td><td>$56.20</td><td><span class="badge">Shipped</span></td></tr>
+        </table>
+      </div>
+    </main>
+  </body>
+</html>
