@@ -4,12 +4,13 @@ const ICON_SIZES = [16, 32, 48, 128];
 const icons = Object.fromEntries(ICON_SIZES.map((size) => [size, `icon/on-${size}.png`]));
 
 const INK_BROWSER = 'ink-browser';
+const ONLY_IN_INK_BROWSER = ['native', 'listening'];
 
 export default defineConfig({
   hooks: {
     'entrypoints:found': (wxt, entrypoints) => {
-      const at = entrypoints.findIndex(({ name }) => name === 'native');
-      if (at >= 0 && wxt.config.mode !== INK_BROWSER) entrypoints.splice(at, 1);
+      if (wxt.config.mode === INK_BROWSER) return;
+      entrypoints.splice(0, entrypoints.length, ...entrypoints.filter(({ name }) => !ONLY_IN_INK_BROWSER.includes(name)));
     },
   },
   manifestVersion: 3,

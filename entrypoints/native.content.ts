@@ -1,5 +1,6 @@
 import { type Browser, browser } from 'wxt/browser';
 import { DISPLAY_MESSAGE, type DisplayMessage } from '@/lib/injection';
+import { hear } from '@/lib/listening';
 import { commandOf, displayOf, NATIVE_APP, NativePager } from '@/lib/native-pager';
 
 export default defineContentScript({
@@ -17,6 +18,7 @@ export default defineContentScript({
       const pager = new NativePager(document, (place) => port.postMessage(place));
       connected = { port, pager };
       port.onMessage.addListener((message: unknown) => {
+        hear(message);
         const command = commandOf(message);
         if (command) pager.run(command);
         const display = displayOf(message);
