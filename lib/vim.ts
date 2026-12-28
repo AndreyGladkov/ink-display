@@ -27,6 +27,8 @@ const NON_TEXT_INPUTS = new Set(['button', 'checkbox', 'color', 'file', 'image',
 const SCROLLABLE_OVERFLOW = /^(auto|scroll|overlay)$/;
 const PINNED_POSITIONS = new Set(['fixed', 'sticky']);
 const MAX_STACKED_BARS = 4;
+const PANEL_PROBES = 8;
+const MIN_PANEL_HEIGHT = 1 / 4;
 
 // Vim's gg and G: the first g waits for the second, and any other key drops it.
 export class EdgeKeys {
@@ -106,7 +108,44 @@ export function jumpTo(doc: Document, edge: Edge): void {
 }
 
 export function pageScroller(doc: Document): Element {
-  return scrollerFor(doc, 'y', (el) => fillsViewport(doc, el));
+  const scroller = scrollerFor(doc, 'y', (el) => fillsViewport(doc, el));
+  if (scroller !== rootOf(doc) || rootScrolls(doc)) return scroller;
+  return largestPanel(doc) ?? scroller;
+}
+
+// A site holds its page still under a panel it opens, such as the comments of
+// a video on YouTube: the list there may start below the centre and fill less
+// than half of the screen, yet nothing else can be turned.
+function largestPanel(doc: Document): Element | null {
+  const view = doc.defaultView!;
+  const root = rootOf(doc);
+  let largest: Element | null = null;
+  let height = view.innerHeight * MIN_PANEL_HEIGHT;
+  for (let probe = 0; probe < PANEL_PROBES; probe++) {
+    const y = ((probe + 0.5) / PANEL_PROBES) * view.innerHeight;
+    for (let el = doc.elementFromPoint(view.innerWidth / 2, y); el && el !== root; el = parentOf(el)) {
+      if (el === largest || !canScroll(doc, el, 'y')) continue;
+      const area = visibleArea(doc, el);
+      if (area.width < view.innerWidth / 2 || area.height <= height) continue;
+      largest = el;
+      height = area.height;
+    }
+  }
+  return largest;
+}
+
+function rootOf(doc: Document): Element {
+  return doc.scrollingElement ?? doc.documentElement;
+}
+
+// The viewport takes the overflow of the body while the root's is visible.
+function rootScrolls(doc: Document): boolean {
+  const root = rootOf(doc);
+  if (root.scrollHeight - root.clientHeight < 1) return false;
+  const view = doc.defaultView!;
+  const own = view.getComputedStyle(doc.documentElement).overflowY;
+  const overflow = own === 'visible' && doc.body ? view.getComputedStyle(doc.body).overflowY : own;
+  return overflow !== 'hidden' && overflow !== 'clip';
 }
 
 function turn(doc: Document, scroller: Element, step: Step): void {
@@ -129,7 +168,7 @@ function turnDistance(doc: Document, scroller: Element, axis: Axis): number {
 }
 
 function scrollerFor(doc: Document, axis: Axis, accepts: (el: Element) => boolean): Element {
-  const root = doc.scrollingElement ?? doc.documentElement;
+  const root = rootOf(doc);
   for (let el = centreOf(doc); el && el !== root; el = parentOf(el)) {
     if (canScroll(doc, el, axis) && accepts(el)) return el;
   }

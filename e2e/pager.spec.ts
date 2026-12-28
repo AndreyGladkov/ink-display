@@ -282,3 +282,33 @@ test('adds the bar to a page that never finishes loading', async ({ background, 
   await expect(pager(page).bar).toHaveCount(1, { timeout: 8000 });
   expect(await page.evaluate(() => document.readyState)).not.toBe('complete');
 });
+
+for (const lock of ['position: fixed; width: 100%', 'overflow: hidden']) {
+  test(`turns pages of a low panel over a page held still by ${lock}`, async ({ background, context }) => {
+    await setPageButtons(background, true);
+    const page = await open(context, 'panel.html');
+    const { down, label } = pager(page);
+    await expect(label).toHaveText(/^1 \/ \d+$/);
+    await page.evaluate((style) => {
+      document.body.style.cssText = style;
+      document.querySelector<HTMLElement>('#panel')!.hidden = false;
+      document.querySelector('#list')!.append(document.createElement('p'));
+    }, lock);
+    const list = page.locator('#list');
+    await down.click();
+    expect(await list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    expect(await scrollY(page)).toBe(0);
+    await expect(label).toHaveText(/^2 \/ \d+$/);
+  });
+}
+
+test('turns the page rather than a low panel while the page itself scrolls', async ({ background, context }) => {
+  await setPageButtons(background, true);
+  const page = await open(context, 'panel.html');
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>('#panel')!.hidden = false;
+  });
+  await pager(page).down.click();
+  expect(await scrollY(page)).toBeGreaterThan(0);
+  expect(await page.locator('#list').evaluate((el) => el.scrollTop)).toBe(0);
+});

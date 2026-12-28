@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Panel over a page</title>
+    <style>
+      body { margin: 0; font: 16px/20px sans-serif; }
+      #page { height: 5000px; }
+      #panel { position: fixed; inset: 40% 0 0; background: white; }
+      #title { height: 12vh; }
+      #list { height: 48vh; overflow-y: auto; }
+      #comments { height: 4000px; }
+    </style>
+  </head>
+  <body>
+    <div id="page">Page</div>
+    <div id="panel" hidden>
+      <div id="title">Comments</div>
+      <div id="list"><div id="comments">A comment</div></div>
+    </div>
+  </body>
+</html>
