@@ -246,3 +246,59 @@ test('frames a button whose background a pseudo-element draws, and whitens that 
   expect(await button.evaluate((el) => getComputedStyle(el, '::before').backgroundColor)).toBe(WHITE);
   expect(await style(button, 'color')).toBe(BLACK);
 });
+
+for (const monochrome of [false, true]) {
+  test(`blackens white icons on a translucent button over a video${monochrome ? ', in monochrome' : ''}`, async ({
+    context,
+    background,
+  }) => {
+    await setMonochrome(background, monochrome);
+    const page = await open(context, 'monochrome.html');
+    await page.evaluate(() => {
+      const icon = (id: string, shapes: string) => `<svg id="${id}" width="24" height="24" viewBox="0 0 24 24">${shapes}</svg>`;
+      const button = (content: string, fill: string) =>
+        `<button style="width: 56px; height: 56px; border: 0; border-radius: 50%; background: ${fill}">${content}</button>`;
+      const white = '<path fill="none" d="M0 0h24v24H0z"/><path fill="#fff" d="M4 4h16v16H4z"/>';
+      document.body.insertAdjacentHTML(
+        'afterbegin',
+        `<div style="position: relative; width: 400px; height: 200px">
+          <video style="position: absolute; inset: 0; width: 100%; height: 100%; background: #000"></video>
+          <div style="position: absolute; inset: 0">
+            ${button(icon('play', white), 'rgba(0, 0, 0, 0.3)')}
+            ${button(icon('two-tone', '<circle cx="12" cy="12" r="12" fill="#00f"/><path fill="#fff" d="M8 8h8v8H8z"/>'), 'rgba(0, 0, 0, 0.3)')}
+            ${button(icon('faint', white), '#f5f5f5')}
+            ${button(icon('settings', white), 'transparent')}
+          </div></div>`,
+      );
+    });
+    const play = page.locator('#play');
+    await expect(play).toHaveAttribute('data-ink-icon', '');
+    expect(await style(play, 'filter')).toBe('invert(1)');
+    for (const id of ['two-tone', 'faint', 'settings']) await expect(page.locator(`#${id}`)).not.toHaveAttribute('data-ink-icon');
+  });
+}
+
+test('draws no dotted frame around captions over a video', async ({ context, background }) => {
+  await setMonochrome(background, true);
+  const page = await open(context, 'monochrome.html');
+  await page.evaluate(() => {
+    const plate = 'background: rgba(8, 8, 8, 0.75); color: #fff';
+    document.body.insertAdjacentHTML(
+      'afterbegin',
+      `<div style="position: relative; width: 400px; height: 220px">
+        <video style="position: absolute; inset: 0; width: 100%; height: 100%; background: #000"></video>
+        <div style="position: absolute; inset: 0">
+          <span id="caption" style="${plate}">caption</span>
+          <button id="chapter" style="border: 0; ${plate}">chapter</button>
+          <div style="margin: 20px; padding: 8px; background: #fff"><p id="menu-row" style="background: #ddd">menu row</p></div>
+        </div></div>
+      <p id="below" style="${plate}">below the video</p>`,
+    );
+  });
+  const caption = page.locator('#caption');
+  await expect(caption).toHaveAttribute('data-ink-fix', 'ink');
+  expect(await style(caption, 'background-color')).toBe(WHITE);
+  await expect(caption).not.toHaveAttribute('data-ink-frame');
+  await expect(page.locator('#chapter')).toHaveAttribute('data-ink-frame', 'solid');
+  for (const id of ['menu-row', 'below']) await expect(page.locator(`#${id}`)).toHaveAttribute('data-ink-frame', 'dotted');
+});

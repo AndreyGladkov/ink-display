@@ -124,6 +124,11 @@ const SKIPPED_TAGS = new Set(['head', 'script', 'style', 'noscript', 'template']
 const TEXT_CONTROLS = new Set(['input', 'textarea', 'select']);
 const MEDIA_TAGS = new Set(['video', 'canvas', 'iframe', 'embed', 'object']);
 const SVG_SHAPES = 'path, circle, rect, ellipse, line, polyline, polygon, use, text';
+const SVG_DEFINITIONS = 'defs, clipPath, mask, symbol';
+const SVG_UNREADABLE = 'use, image, foreignObject';
+const SVG_PAINT_PROPERTIES = new Set(['fill', 'stroke', 'color']);
+const MAX_ICON_SIZE = 64;
+const PICTURES = 'img, video, canvas, iframe, embed, object';
 const EMPTY_CONTENT = new Set(['none', 'normal', '""']);
 const FROM_DARK = 'dark';
 const DOTTED_FRAME = 'dotted';
@@ -212,6 +217,36 @@ function frameOf(el: Element, borders: string[], surface: Surface, shadow: strin
   return el.closest(CLICKABLE_SELECTOR) ? SOLID_FRAME : DOTTED_FRAME;
 }
 
+function liesWithin(inner: DOMRect, outer: DOMRect): boolean {
+  return (
+    inner.width > 0 &&
+    inner.height > 0 &&
+    inner.left >= outer.left - 1 &&
+    inner.top >= outer.top - 1 &&
+    inner.right <= outer.right + 1 &&
+    inner.bottom <= outer.bottom + 1
+  );
+}
+
+function overlap(a: DOMRect, b: DOMRect): boolean {
+  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+
+function isShown(el: Element): boolean {
+  return el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+}
+
+function outermostSvg(el: Element): Element {
+  let svg = el;
+  for (let owner = (svg as SVGElement).ownerSVGElement; owner; owner = owner.ownerSVGElement) svg = owner;
+  return svg;
+}
+
+function areaOf(el: Element): number {
+  const { width, height } = el.getBoundingClientRect();
+  return width * height;
+}
+
 function isTextClipped(style: CSSStyleDeclaration): boolean {
   return style.backgroundClip === 'text' || style.webkitBackgroundClip === 'text';
 }
@@ -230,6 +265,20 @@ function isWithinPlayer(target: Element, video: Element): boolean {
     return box.width * box.height <= PLAYER_AREA_RATIO * width * height;
   }
   return false;
+}
+
+// The blocks around a video that may lie over it. A video hidden or taken out
+// has no size left, and the smallest block around it stands in for it.
+function playerAround(start: Element): Element {
+  let player = start;
+  let size = 0;
+  for (let node: Element | null = start; node && node !== node.ownerDocument.body; node = parentOf(node)) {
+    const area = areaOf(node);
+    if (size > 0 && area > PLAYER_AREA_RATIO * size) break;
+    size ||= area;
+    player = node;
+  }
+  return player;
 }
 
 function containsText(node: Node): boolean {
@@ -255,6 +304,10 @@ function isStylesheetLink(el: Element): el is HTMLLinkElement {
 
 function isStyleSource(el: Element): boolean {
   return htmlName(el) === 'style' || isStylesheetLink(el);
+}
+
+function holdsVideo(el: Element): boolean {
+  return htmlName(el) === 'video' || el.querySelector('video') !== null;
 }
 
 function isOwnUi(el: Element): boolean {
@@ -315,6 +368,7 @@ class PageAdapter implements Adapter {
   private readonly view: Window;
   private readonly surfaces: SurfaceReader;
   private readonly changedTexts = new Set<Element>();
+  private readonly changedIcons = new Set<Element>();
   private readonly nearObserver: IntersectionObserver;
   private readonly far = new Set<Element>();
   private farRoot: Element | null = null;
@@ -432,6 +486,7 @@ class PageAdapter implements Adapter {
     this.shadowSheet.replaceSync('');
     this.mutationObserver.disconnect();
     this.changedTexts.clear();
+    this.changedIcons.clear();
     this.nearObserver.disconnect();
     this.far.clear();
     this.farRoot = null;
@@ -491,6 +546,8 @@ class PageAdapter implements Adapter {
     this.pending.clear();
     const texts = [...this.changedTexts].filter((el) => el.isConnected);
     this.changedTexts.clear();
+    const icons = [...this.changedIcons].filter((el) => el.isConnected);
+    this.changedIcons.clear();
     const deepRoots = new Set(entries.filter(([, deep]) => deep).map(([el]) => el));
     const roots = entries.filter(([el]) => !this.isInside(el, deepRoots));
     const root = this.doc.documentElement;
@@ -502,6 +559,10 @@ class PageAdapter implements Adapter {
     }
     this.scanAll(roots);
     this.fixText(texts);
+    if (icons.length > 0) {
+      this.resetSurfaces([]);
+      this.markLostIcons(icons);
+    }
   };
 
   private isInside(el: Element, roots: Set<Element>): boolean {
@@ -526,7 +587,7 @@ class PageAdapter implements Adapter {
     this.scanElements(elements);
     if (this.putOffInScan) this.scanShownFromFar();
     for (const [root, look] of shallowLooks) {
-      if (this.lookOf(root) !== look) this.schedule(root, true);
+      if (this.lookOf(root) !== look) this.schedule(htmlName(root) === 'video' ? playerAround(root) : root, true);
     }
   }
 
@@ -570,6 +631,7 @@ class PageAdapter implements Adapter {
       inspections.filter(({ hasText }) => hasText).map(({ el }) => el),
       scope,
     );
+    this.markLostIcons(elements.filter(({ localName }) => localName === 'svg'));
     this.letGo(held, scope);
   }
 
@@ -755,7 +817,7 @@ class PageAdapter implements Adapter {
 
   private inspect(el: Element): Inspection {
     const style = this.view.getComputedStyle(el);
-    this.looks.set(el, `|${style.color}|${style.backgroundColor}|${style.opacity === '0'}`);
+    this.looks.set(el, `|${style.color}|${style.backgroundColor}|${style.opacity === '0'}|${htmlName(el) === 'video' && isShown(el)}`);
     const marks: [string, string][] = [];
     const shadow = shadowTreatment(style.boxShadow);
     if (shadow) marks.push([SHADOW_ATTR, shadow]);
@@ -775,7 +837,7 @@ class PageAdapter implements Adapter {
     if (surface.tint) marks.push([TINT_ATTR, surface.warm ? WARM : '']);
     const borders = shownBorderSides(style);
     const frame = frameOf(el, borders, surface, shadow);
-    if (frame) marks.push([FRAME_ATTR, frame]);
+    if (frame && !(frame === DOTTED_FRAME && this.isOverVideo(el))) marks.push([FRAME_ATTR, frame]);
     const icon = surface.fromDark ? this.iconTreatment(el, style, surface) : null;
     if (icon !== null) marks.push([ICON_ATTR, icon]);
     if (this.needsUnderline(el, style)) marks.push([LINK_ATTR, '']);
@@ -789,6 +851,29 @@ class PageAdapter implements Adapter {
       ([attr, value]) => attr === DROP_SHADOW_ATTR || attr === MEDIA_ATTR || (attr === ICON_ATTR && value === ''),
     );
     return { el, marks, siteFilter: refiltered ? withoutDropShadows(style.filter) : '', hasText: this.hasText(el) };
+  }
+
+  // A dotted frame sets a white block apart from a white page; a caption laid
+  // straight over a video stands out against the picture, and the frame only
+  // adds noise. A block on a panel over the video still has white around it.
+  private isOverVideo(el: Element): boolean {
+    const box = el.getBoundingClientRect();
+    return [...this.doc.getElementsByTagName('video')].some(
+      (video) =>
+        !el.contains(video) &&
+        isShown(video) &&
+        liesWithin(box, video.getBoundingClientRect()) &&
+        isWithinPlayer(el, video) &&
+        this.isBareUpTo(video, el),
+    );
+  }
+
+  private isBareUpTo(video: Element, el: Element): boolean {
+    for (let node = parentOf(el); node && !node.contains(video); node = parentOf(node)) {
+      if (this.hasOwnBackground(node)) return false;
+      if ([...node.children].some((child) => !child.contains(el) && this.hasOwnBackground(child) && this.isBackdrop(child))) return false;
+    }
+    return true;
   }
 
   // The filter the top layer takes makes a dialog or popover the containing
@@ -976,6 +1061,70 @@ class PageAdapter implements Adapter {
     if (!shape) return false;
     const { fill, stroke, color } = this.view.getComputedStyle(shape);
     return (fill === 'none' ? stroke : fill) === color;
+  }
+
+  // A translucent button laid over a video counts as gray rather than dark, as
+  // the video beneath it is no ancestor, and a mid-gray one is not dark either;
+  // a white icon either holds would vanish once the button turns white. It is
+  // judged after the text is fixed, as its shapes may take the text's colour.
+  private markLostIcons(svgs: Element[]): void {
+    const judged = svgs.flatMap((svg) => {
+      const plate = this.plateBeneath(svg);
+      return plate ? [{ svg, lost: this.isLostOn(plate, svg) }] : [];
+    });
+    for (const { svg, lost } of judged) {
+      if (lost) svg.setAttribute(ICON_ATTR, '');
+      else svg.removeAttribute(ICON_ATTR);
+    }
+  }
+
+  // The surface a light icon sits on, if it was light too and is now paper; on
+  // one that was dark the icon is treated along with the surface.
+  private plateBeneath(svg: Element): Element | null {
+    if (this.hasOwnBackground(svg)) return null;
+    for (let node = parentOf(svg); node; node = parentOf(node)) {
+      if (node.hasAttribute(PAPER_ATTR)) return node.getAttribute(PAPER_ATTR) === FROM_DARK ? null : node;
+      if (this.hasOwnBackground(node)) return null;
+    }
+    return null;
+  }
+
+  private isLostOn(plate: Element, svg: Element): boolean {
+    const { width, height } = svg.getBoundingClientRect();
+    if (Math.max(width, height) > MAX_ICON_SIZE || this.isRefiltered(svg) || this.paintsWholePage(plate)) return false;
+    const { inverted } = this.surfaceOf(svg);
+    const background = this.surfaces.background(plate);
+    if (!background || displayedGray(background, inverted) >= FAINT_LEVEL) return false;
+    return this.isAllWhite(svg, inverted) && !this.liesOnPicture(svg, plate);
+  }
+
+  private isRefiltered(svg: Element): boolean {
+    return !svg.hasAttribute(ICON_ATTR) && withoutDropShadows(this.view.getComputedStyle(svg).filter) !== '';
+  }
+
+  // What a sprite, a gradient or a picture shows cannot be read from the
+  // style, so an icon holding one is left as it is.
+  private isAllWhite(svg: Element, inverted: boolean): boolean {
+    if (svg.querySelector(SVG_UNREADABLE)) return false;
+    let painted = false;
+    for (const shape of svg.querySelectorAll(SVG_SHAPES)) {
+      if (shape.closest(SVG_DEFINITIONS)) continue;
+      const { display, fill, stroke } = this.view.getComputedStyle(shape);
+      if (display === 'none') continue;
+      for (const paint of [fill, stroke]) {
+        if (paint === 'none') continue;
+        const color = paint.startsWith('url(') ? null : this.surfaces.color(paint);
+        if (color?.a === 0) continue;
+        if (!color || displayedGray(color, inverted) < FAINT_LEVEL) return false;
+        painted = true;
+      }
+    }
+    return painted;
+  }
+
+  private liesOnPicture(svg: Element, plate: Element): boolean {
+    const box = svg.getBoundingClientRect();
+    return [...plate.querySelectorAll(PICTURES)].some((picture) => overlap(box, picture.getBoundingClientRect()));
   }
 
   // A background icon on an element with content, such as the arrow of a
@@ -1184,10 +1333,12 @@ class PageAdapter implements Adapter {
   };
 
   // An element fading in reads transparent while its fade runs, so it is
-  // scanned again once the fade is over.
+  // scanned again once the fade is over, and so is an icon changing its paint.
   private readonly onTransitionEnd = (event: Event): void => {
     const { target, propertyName } = event as TransitionEvent;
-    if (propertyName === 'opacity' && target instanceof Element) this.schedule(target, false);
+    if (!(target instanceof Element)) return;
+    if (propertyName === 'opacity') this.schedule(target, false);
+    if (SVG_PAINT_PROPERTIES.has(propertyName)) this.onShapeChanged(target);
   };
 
   private readonly onResourceLoad = (event: Event): void => {
@@ -1273,14 +1424,15 @@ class PageAdapter implements Adapter {
         } else if (target === root || target === this.doc.body || isStyleSource(target) || htmlName(target) === 'link') {
           this.requestFullScan();
         } else if (LOOK_ATTRS.includes(attr) || !STYLE_SOURCE_ATTRS.includes(attr)) {
-          this.schedule(target, LOOK_ATTRS.includes(attr));
+          this.schedule(target, LOOK_ATTRS.includes(attr) && htmlName(target) !== 'video');
+          this.onShapeChanged(target);
         }
       } else if (record.type === 'characterData') {
         this.onTextChanged(record.target.parentElement);
       } else {
         for (const node of record.addedNodes) this.onNodeAdded(node);
         for (const node of record.removedNodes) {
-          if (node.nodeType === Node.ELEMENT_NODE && isStyleSource(node as Element)) this.requestFullScan();
+          if (node.nodeType === Node.ELEMENT_NODE) this.onNodeRemoved(node as Element, record.target);
         }
       }
     }
@@ -1305,8 +1457,24 @@ class PageAdapter implements Adapter {
     } else if (node.nodeType === Node.ELEMENT_NODE) {
       const el = node as Element;
       if (htmlName(el) === 'style') this.requestFullScan();
-      else if (!isStylesheetLink(el)) this.schedule(el, true);
+      else if (!isStylesheetLink(el)) {
+        this.schedule(holdsVideo(el) ? playerAround(el) : el, true);
+        this.onShapeChanged(el);
+      }
     }
+  }
+
+  private onNodeRemoved(el: Element, parent: Node): void {
+    if (isStyleSource(el)) this.requestFullScan();
+    if (!(parent instanceof Element)) return;
+    if (holdsVideo(el)) this.schedule(playerAround(parent), true);
+    this.onShapeChanged(parent);
+  }
+
+  private onShapeChanged(shape: Element): void {
+    if (!(shape instanceof SVGElement) || !this.isRunning()) return;
+    this.changedIcons.add(outermostSvg(shape));
+    this.frame ||= this.view.requestAnimationFrame(this.flush);
   }
 
   private onTextChanged(parent: Element | null): void {
