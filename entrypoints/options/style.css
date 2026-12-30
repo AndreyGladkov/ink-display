@@ -18,6 +18,17 @@ label + label {
   border-top: 1px dotted #000;
 }
 
+.display-mode {
+  flex-wrap: wrap;
+}
+
+select {
+  max-width: 100%;
+  background: #fff;
+  color: #000;
+  font: inherit;
+}
+
 input {
   flex: none;
   width: 24px;

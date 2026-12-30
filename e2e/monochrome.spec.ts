@@ -141,16 +141,16 @@ for (const chosen of [true, false]) {
   });
 }
 
-test('is on in the settings until the user turns it off there', async ({ context, background }) => {
+test('defaults to pure black and white in settings and switches to gray and back', async ({ context, background }) => {
   const page = await openMonochrome(open(context, 'monochrome.html'));
   const settings = await context.newPage();
   await settings.goto(new URL('/options.html', background.url()).href);
-  const box = settings.locator('[data-setting=monochrome]');
-  await expect(box).toBeChecked();
-  await box.uncheck();
+  const mode = settings.getByRole('combobox');
+  await expect(mode).toHaveValue('monochrome');
+  await mode.selectOption('grayscale');
   await expect(page.locator('html')).not.toHaveAttribute('data-ink-monochrome');
   await expect.poll(() => style(page.locator('#header'), 'background-color')).toBe(TINT);
-  await box.check();
+  await mode.selectOption('monochrome');
   await expect(page.locator('html')).toHaveAttribute('data-ink-monochrome', '');
   await expect.poll(() => style(page.locator('#header'), 'background-color')).toBe(WHITE);
 });

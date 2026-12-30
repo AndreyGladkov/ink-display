@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MONOCHROME_KEY } from '../../lib/attributes';
 import { PAGE_BUTTONS_KEY } from '../../lib/pager';
-import { isSettingOn } from '../../lib/settings';
+import { displayModeOf, isSettingOn } from '../../lib/settings';
 import { VIM_NAVIGATION_KEY } from '../../lib/vim';
 
 describe('isSettingOn', () => {
@@ -24,5 +24,23 @@ describe('isSettingOn', () => {
   it('falls back to the default on a value that is not a choice', () => {
     expect(isSettingOn(MONOCHROME_KEY, 'no')).toBe(true);
     expect(isSettingOn(VIM_NAVIGATION_KEY, 1)).toBe(false);
+  });
+});
+
+describe('displayModeOf', () => {
+  it('keeps the default and the saved choices from older versions', () => {
+    expect(displayModeOf({})).toBe('monochrome');
+    expect(displayModeOf({ monochrome: true })).toBe('monochrome');
+    expect(displayModeOf({ monochrome: false })).toBe('grayscale');
+  });
+
+  it('uses a valid new mode in preference to the legacy setting', () => {
+    expect(displayModeOf({ displayMode: 'kaleido', monochrome: true })).toBe('kaleido');
+    expect(displayModeOf({ displayMode: 'grayscale', monochrome: true })).toBe('grayscale');
+    expect(displayModeOf({ displayMode: 'monochrome', monochrome: false })).toBe('monochrome');
+  });
+
+  it('falls back to the legacy setting when the new mode is invalid', () => {
+    expect(displayModeOf({ displayMode: 'unknown', monochrome: false })).toBe('grayscale');
   });
 });
