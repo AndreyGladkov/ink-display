@@ -1,9 +1,8 @@
 import './style.css';
 import { browser } from 'wxt/browser';
 import { type Adapter, createAdapter } from '@/lib/adapter';
-import { MONOCHROME_KEY } from '@/lib/attributes';
-import { ADAPTER_KEY, MONOCHROME_FLAG } from '@/lib/injection';
-import { isSettingOn } from '@/lib/settings';
+import { ADAPTER_KEY, DISPLAY_MODE_FLAG } from '@/lib/injection';
+import { DISPLAY_MODE_KEYS, displayModeOf, isDisplayMode } from '@/lib/settings';
 
 export default defineContentScript({
   matches: ['<all_urls>'],
@@ -16,14 +15,20 @@ export default defineContentScript({
     let adapter = scope[key] as Adapter | undefined;
     if (!adapter?.isAlive()) {
       const created = createAdapter(document, () => browser.runtime?.id !== undefined);
-      void browser.storage.local.get(MONOCHROME_KEY).then((stored) => created.setMonochrome(isSettingOn(MONOCHROME_KEY, stored[MONOCHROME_KEY])));
+      const initial = scope[Symbol.for(DISPLAY_MODE_FLAG)];
+      created.setDisplayMode(isDisplayMode(initial) ? initial : 'grayscale');
+      let revision = 0;
+      const refreshMode = async () => {
+        const requested = ++revision;
+        const stored = await browser.storage.local.get(DISPLAY_MODE_KEYS);
+        if (requested === revision) created.setDisplayMode(displayModeOf(stored));
+      };
       browser.storage.onChanged.addListener((changes, area) => {
-        const change = changes[MONOCHROME_KEY];
-        if (area === 'local' && change) created.setMonochrome(isSettingOn(MONOCHROME_KEY, change.newValue));
+        if (area === 'local' && DISPLAY_MODE_KEYS.some((setting) => setting in changes)) void refreshMode();
       });
+      void refreshMode();
       adapter = scope[key] = created;
     }
-    adapter.setMonochrome(scope[Symbol.for(MONOCHROME_FLAG)] === true);
     adapter.enable();
   },
 });

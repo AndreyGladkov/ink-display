@@ -17,6 +17,7 @@ export const STILL_ATTR = 'data-ink-still';
 export const MASK_ATTR = 'data-ink-mask';
 export const BORDER_ATTR = 'data-ink-border';
 export const BACKDROP_ATTR = 'data-ink-backdrop';
+export const KALEIDO_ATTR = 'data-ink-kaleido';
 export const MONOCHROME_ATTR = 'data-ink-monochrome';
 export const MONOCHROME_KEY = 'monochrome';
 export const SITE_FILTER_PROPERTY = '--ink-display-site-filter';

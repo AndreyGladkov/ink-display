@@ -10,8 +10,9 @@ html[data-ink-display] {
   --ink-display-paper: #fff;
   --ink-display-tint: #eee;
   --ink-display-tint-warm: #ddd;
-  --ink-display-layer-filter: grayscale(1);
-  filter: grayscale(1) !important;
+  --ink-display-palette: grayscale(1);
+  --ink-display-layer-filter: var(--ink-display-palette);
+  filter: var(--ink-display-layer-filter) !important;
   scroll-behavior: auto !important;
 }
 
@@ -20,8 +21,36 @@ html[data-ink-display='dark'] {
   --ink-display-paper: #000;
   --ink-display-tint: #111;
   --ink-display-tint-warm: #222;
-  --ink-display-layer-filter: grayscale(1) invert(1);
-  filter: grayscale(1) invert(1) !important;
+  --ink-display-layer-filter: var(--ink-display-palette) invert(1);
+}
+
+html[data-ink-display][data-ink-kaleido] {
+  --ink-display-palette: url(#ink-display-kaleido);
+}
+
+html[data-ink-display='dark'][data-ink-kaleido] {
+  --ink-display-layer-filter: invert(1) var(--ink-display-palette);
+}
+
+/* Firefox ignores the SVG filter on the document root. Filtering the viewport
+   backdrop instead also keeps fixed children positioned against the viewport. */
+@supports (-moz-appearance: none) {
+  html[data-ink-display][data-ink-kaleido] {
+    filter: none !important;
+  }
+
+  html[data-ink-display='dark'][data-ink-kaleido] {
+    filter: invert(1) !important;
+  }
+
+  html[data-ink-display][data-ink-kaleido] > ink-display-kaleido-overlay {
+    all: initial !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483647 !important;
+    pointer-events: none !important;
+    backdrop-filter: var(--ink-display-palette) !important;
+  }
 }
 
 html[data-ink-display][data-ink-monochrome] {
@@ -152,23 +181,23 @@ html[data-ink-display] [data-ink-icon='on-warm'] {
    extension's hints, search bar and page buttons are popovers drawn for the
    screen as is. A layer the adapter splits takes the filter in its parts. */
 html[data-ink-display] :is(:modal, :popover-open, :fullscreen):not(ink-display-hints, ink-display-search, ink-display-pager, [data-ink-layer]) {
-  filter: grayscale(1) !important;
+  filter: var(--ink-display-palette) !important;
 }
 
 html[data-ink-display] :is(:modal, :popover-open, :fullscreen) [data-ink-layer='part'] {
-  filter: grayscale(1) !important;
+  filter: var(--ink-display-palette) !important;
 }
 
 html[data-ink-display] :is(:modal, :popover-open, :fullscreen) [data-ink-layer='part']:is([data-ink-media], [data-ink-icon='']) {
-  filter: var(--ink-display-site-filter,) invert(1) grayscale(1) !important;
+  filter: var(--ink-display-site-filter,) invert(1) var(--ink-display-palette) !important;
 }
 
 html[data-ink-display='dark'] :is(:modal, :popover-open, :fullscreen):not(ink-display-hints, ink-display-search, ink-display-pager, [data-ink-layer], [data-ink-media]) {
-  filter: grayscale(1) invert(1) !important;
+  filter: var(--ink-display-layer-filter) !important;
 }
 
-/* A split layer shows without the filter of the top layer, and its parts
-   with grayscale alone, so on a dark page it is painted as on a light one. */
+/* A split layer shows without the filter of the top layer. Its parts take
+   only the palette, so on a dark page it is painted as on a light one. */
 html[data-ink-display='dark'] :is(:modal, :popover-open, :fullscreen):is([data-ink-layer]),
 html[data-ink-display='dark'] :is(:modal, :popover-open, :fullscreen) [data-ink-layer] {
   --ink-display-ink: #000;

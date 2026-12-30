@@ -8,7 +8,7 @@ const THEME = path.resolve('theme');
 const FIXTURES = path.resolve('e2e/fixtures');
 export const ORIGIN = 'http://ink.test';
 
-type ExtensionGlobal = typeof globalThis & {
+export type ExtensionGlobal = typeof globalThis & {
   chrome: {
     storage: { local: { set(items: object): Promise<void> } };
     scripting: { getRegisteredContentScripts(filter?: { ids: string[] }): Promise<{ js: string[] }[]> };

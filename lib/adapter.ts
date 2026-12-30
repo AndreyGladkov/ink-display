@@ -7,6 +7,7 @@ import {
   GRADIENT_ATTR,
   HOVER_ATTR,
   ICON_ATTR,
+  KALEIDO_ATTR,
   LAYER_ATTR,
   LINK_ATTR,
   MEDIA_ATTR,
@@ -42,13 +43,15 @@ import {
   withoutDropShadows,
 } from './css-values';
 import { htmlName } from './dom';
+import { KALEIDO_PALETTE_ID, createKaleidoPalette } from './kaleido';
+import { type DisplayMode } from './settings';
 import { type SliceLimits, Slicer } from './slice';
 import { isMediaSized, parentOf, SurfaceReader, viewportSize } from './surface';
 
 export interface Adapter {
   enable(): void;
   disable(): void;
-  setMonochrome(monochrome: boolean): void;
+  setDisplayMode(mode: DisplayMode): void;
   isAlive(): boolean;
 }
 
@@ -317,7 +320,7 @@ function isOwnUi(el: Element): boolean {
 // The shapes of an SVG take their colours with the SVG, which is scanned as
 // a whole.
 function isScannedKind(el: Element): boolean {
-  return !SKIPPED_TAGS.has(htmlName(el)) && !(el as SVGElement).ownerSVGElement && !isOwnUi(el);
+  return !SKIPPED_TAGS.has(htmlName(el)) && !(el as SVGElement).ownerSVGElement && !isOwnUi(el) && el.id !== KALEIDO_PALETTE_ID;
 }
 
 // An element scheduled on its own, as one a script adds, is held to what a
@@ -363,7 +366,10 @@ export function createAdapter(doc: Document, isAlive: () => boolean = () => true
 
 class PageAdapter implements Adapter {
   private enabled = false;
-  private monochrome = false;
+  private mode: DisplayMode = 'grayscale';
+  private palette?: SVGSVGElement;
+  private paletteOverlay?: Element;
+  private readonly shadowPalettes = new Set<WeakRef<SVGSVGElement>>();
   private tone: PageTone = 'light';
   private readonly view: Window;
   private readonly surfaces: SurfaceReader;
@@ -460,11 +466,13 @@ class PageAdapter implements Adapter {
     }
     this.doc.documentElement?.removeAttribute(ROOT_ATTR);
     this.doc.documentElement?.removeAttribute(MONOCHROME_ATTR);
+    this.doc.documentElement?.removeAttribute(KALEIDO_ATTR);
+    this.removePalettes();
   }
 
-  setMonochrome(monochrome: boolean): void {
-    if (monochrome === this.monochrome) return;
-    this.monochrome = monochrome;
+  setDisplayMode(mode: DisplayMode): void {
+    if (mode === this.mode) return;
+    this.mode = mode;
     if (!this.isRunning()) return;
     this.markRoot();
     this.requestFullScan();
@@ -519,8 +527,35 @@ class PageAdapter implements Adapter {
 
   private markRoot(): void {
     const root = this.doc.documentElement;
-    root?.setAttribute(ROOT_ATTR, this.tone);
-    root?.toggleAttribute(MONOCHROME_ATTR, this.monochrome);
+    if (!root) return;
+    if (this.mode === 'kaleido') {
+      // Firefox's backdrop filter needs the SVG in the rendered document.
+      const container = (import.meta.env.FIREFOX ? this.doc.body : this.doc.head) ?? root;
+      this.palette ??= createKaleidoPalette(this.doc);
+      if (this.palette.parentNode !== container) container.append(this.palette);
+      if (import.meta.env.FIREFOX) {
+        this.paletteOverlay ??= this.doc.createElementNS(root.namespaceURI, 'ink-display-kaleido-overlay');
+        if (this.paletteOverlay.parentNode !== root) {
+          this.paletteOverlay.setAttribute('aria-hidden', 'true');
+          root.append(this.paletteOverlay);
+        }
+      }
+      for (const ref of this.shadowPalettes) {
+        if (!ref.deref()) this.shadowPalettes.delete(ref);
+      }
+    } else {
+      this.removePalettes();
+    }
+    root.toggleAttribute(KALEIDO_ATTR, this.mode === 'kaleido');
+    root.toggleAttribute(MONOCHROME_ATTR, this.mode === 'monochrome');
+    root.setAttribute(ROOT_ATTR, this.tone);
+  }
+
+  private removePalettes(): void {
+    this.palette?.remove();
+    this.paletteOverlay?.remove();
+    for (const ref of this.shadowPalettes) ref.deref()?.remove();
+    this.shadowPalettes.clear();
   }
 
   private readonly requestFullScan = (): void => {
@@ -985,14 +1020,18 @@ class PageAdapter implements Adapter {
     }
     const shownDark = isDark(background) !== inverted;
     const shownGray = displayedGray(background, inverted);
-    const paper = shownGray < PAPER_LEVEL && (!shownDark || this.canRepaint(el));
-    const faint = !shownDark && shownGray >= FAINT_LEVEL && chroma(background) < MIN_TINT_CHROMA;
+    const color = chroma(background);
+    // Keep colored light surfaces in Kaleido; neutral panels and large page
+    // backgrounds still use the usual paper treatment to keep text readable.
+    const keepColor = this.mode === 'kaleido' && !inverted && !shownDark && color >= MIN_TINT_CHROMA && !this.paintsWholePage(el);
+    const paper = !keepColor && shownGray < PAPER_LEVEL && (!shownDark || this.canRepaint(el));
+    const faint = !shownDark && shownGray >= FAINT_LEVEL && color < MIN_TINT_CHROMA;
     const tint =
       paper &&
       !faint &&
       (!above.onTint || this.continuesSurface(el, background, inverted)) &&
       !this.paintsWholePage(el);
-    const warm = tint && chroma(background) >= MIN_TINT_CHROMA && isWarm(background);
+    const warm = tint && color >= MIN_TINT_CHROMA && isWarm(background);
     // In monochrome the tints turn white, so a surface their shade set apart
     // from its surroundings is set apart by a frame.
     const standsOut = tint !== above.onTint;
@@ -1226,7 +1265,7 @@ class PageAdapter implements Adapter {
     const background = this.surfaces.shownBackground(el);
     if (!background) return null;
     const text = composite({ ...fill, a: fill.a * Number(style.opacity) }, background);
-    return (this.monochrome ? pureToneFix : toneFix)(text, background, this.surfaceOf(el).inverted);
+    return (this.mode === 'monochrome' ? pureToneFix : toneFix)(text, background, this.surfaceOf(el).inverted);
   }
 
   private detectTone(): PageTone {
@@ -1383,6 +1422,13 @@ class PageAdapter implements Adapter {
   // A site may set the sheets of its shadow roots anew at any time, as
   // components re-render, dropping the one added here.
   private reachShadow(root: ShadowRoot): void {
+    // Fragment references in a shadow tree resolve within that tree, not in
+    // the document. The stylesheet also needs a local palette for top layers.
+    if (this.mode === 'kaleido' && !root.getElementById(KALEIDO_PALETTE_ID)) {
+      const palette = createKaleidoPalette(this.doc);
+      root.append(palette);
+      this.shadowPalettes.add(new WeakRef(palette));
+    }
     if (root.adoptedStyleSheets.includes(this.shadowSheet)) return;
     try {
       root.adoptedStyleSheets = [...root.adoptedStyleSheets, this.shadowSheet];

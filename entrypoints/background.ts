@@ -5,7 +5,8 @@ import {
   ADAPTER_STYLE,
   DISPLAY_MESSAGE,
   type DisplayMessage,
-  MONOCHROME_FLAG,
+  DISPLAY_MODE_FLAG,
+  KALEIDO_SCRIPT,
   MONOCHROME_SCRIPT,
   MOTION_SCRIPT,
   SYNC_MESSAGE,
@@ -20,13 +21,16 @@ import { gainAccess, stateAfterClick } from '@/lib/host-access';
 import { hasSameIds, isRegistered } from '@/lib/registration';
 import { isOpenable, OPEN_TAB_MESSAGE, type OpenTabMessage } from '@/lib/hints';
 import { VIM_NAVIGATION_KEY } from '@/lib/vim';
-import { MONOCHROME_KEY } from '@/lib/attributes';
-import { isSettingOn } from '@/lib/settings';
+import { DISPLAY_MODE_KEY, DISPLAY_MODE_KEYS, DISPLAY_MODES, type DisplayMode, displayModeOf, isDisplayMode, isSettingOn } from '@/lib/settings';
 import { EXCLUDED_SITES_KEY, excludeMatches, isExcluded, sitesOf } from '@/lib/sites';
 
 const ENABLED_KEY = 'enabled';
 const ICON_SIZES = [16, 32, 48, 128];
-const MENU_SETTINGS = [VIM_NAVIGATION_KEY, MONOCHROME_KEY] as const;
+const MODE_SCRIPTS: Record<DisplayMode, string[]> = {
+  monochrome: [MONOCHROME_SCRIPT],
+  grayscale: [],
+  kaleido: [KALEIDO_SCRIPT],
+};
 
 const REGISTRATION = {
   matches: ['<all_urls>'],
@@ -45,8 +49,8 @@ const SYNC_CONTENT_SCRIPT: Browser.scripting.RegisteredContentScript = {
 // only after it: a page painted in gray and then repainted flashes on e-ink.
 // Firefox keeps the former exclusions of a script updated without any, so an
 // empty list is passed too.
-function contentScripts(monochrome: boolean, excluded: string[]): Browser.scripting.RegisteredContentScript[] {
-  const adapter = monochrome ? [MONOCHROME_SCRIPT, ADAPTER_SCRIPT] : [ADAPTER_SCRIPT];
+function contentScripts(mode: DisplayMode, excluded: string[]): Browser.scripting.RegisteredContentScript[] {
+  const adapter = [...MODE_SCRIPTS[mode], ADAPTER_SCRIPT];
   const registration = { ...REGISTRATION, excludeMatches: excludeMatches(excluded) };
   return [
     { ...registration, id: 'ink-display-motion', js: [MOTION_SCRIPT], world: 'MAIN' },
@@ -94,16 +98,15 @@ async function isEnabledAt(url: string | undefined): Promise<boolean> {
   return (await isEnabled()) && !isExcluded(url, await excludedSites());
 }
 
-async function isMonochrome(): Promise<boolean> {
-  const stored = await browser.storage.local.get(MONOCHROME_KEY);
-  return isSettingOn(MONOCHROME_KEY, stored[MONOCHROME_KEY]);
+async function displayMode(): Promise<DisplayMode> {
+  return displayModeOf(await browser.storage.local.get(DISPLAY_MODE_KEYS));
 }
 
 // Registrations persist across sessions, and pages restored at start-up load
 // while a re-registration is in flight, so one already in place is kept and
 // one that only changes its files is updated in place.
 async function syncRegistration(enabled: boolean): Promise<void> {
-  const scripts = [SYNC_CONTENT_SCRIPT, ...contentScripts(await isMonochrome(), await excludedSites())];
+  const scripts = [SYNC_CONTENT_SCRIPT, ...contentScripts(await displayMode(), await excludedSites())];
   const wanted = enabled ? scripts : [SYNC_CONTENT_SCRIPT];
   const registered = await browser.scripting.getRegisteredContentScripts({ ids: scripts.map(({ id }) => id) });
   if (isRegistered(registered, wanted)) return;
@@ -153,15 +156,15 @@ async function updateChromeTheme(enabled: boolean): Promise<void> {
   if (theme && theme.enabled !== enabled) await browser.management.setEnabled(theme.id, enabled);
 }
 
-// The flag is set either way: a page keeps the one a former injection left.
-async function enableIn(target: Target, monochrome: boolean): Promise<void> {
+// Read the current mode once this tab's injection gets to run.
+async function enableIn(target: Target): Promise<void> {
   await browser.scripting.insertCSS({ target, files: [ADAPTER_STYLE] });
   await browser.scripting.executeScript({ target, files: [MOTION_SCRIPT], world: 'MAIN' });
   await browser.scripting.executeScript({
     target,
-    args: [MONOCHROME_FLAG, monochrome],
-    func: (key: string, value: boolean) => {
-      (globalThis as unknown as Record<symbol, boolean>)[Symbol.for(key)] = value;
+    args: [DISPLAY_MODE_FLAG, await displayMode()],
+    func: (key: string, value: DisplayMode) => {
+      (globalThis as unknown as Record<symbol, DisplayMode>)[Symbol.for(key)] = value;
     },
   });
   await browser.scripting.executeScript({ target, files: [ADAPTER_SCRIPT] });
@@ -180,13 +183,12 @@ async function disableIn(target: Target): Promise<void> {
 }
 
 async function applyToOpenTabs(enabled: boolean): Promise<void> {
-  const monochrome = await isMonochrome();
   const excluded = await excludedSites();
   for (const { id, url } of await browser.tabs.query({})) {
     if (id === undefined) continue;
     const target = { tabId: id, allFrames: true };
     const adapts = enabled && !isExcluded(url, excluded);
-    enqueueInTab(id, () => (adapts ? enableIn(target, monochrome) : disableIn(target)));
+    enqueueInTab(id, () => (adapts ? enableIn(target) : disableIn(target)));
   }
 }
 
@@ -212,7 +214,7 @@ async function syncFrame(tabId: number, url: string | undefined, frameId: number
   const enabled = await isEnabledAt(url);
   if (enabled === adapted) return;
   const target = { tabId, frameIds: [frameId] };
-  await (enabled ? enableIn(target, await isMonochrome()) : disableIn(target));
+  await (enabled ? enableIn(target) : disableIn(target));
 }
 
 function isSyncMessage(message: unknown): message is SyncMessage {
@@ -237,15 +239,23 @@ function isOpenTabMessage(message: unknown): message is OpenTabMessage {
 // Firefox for Android has no menus API.
 async function createMenu(): Promise<void> {
   if (!browser.contextMenus) return;
-  const stored = await browser.storage.local.get([...MENU_SETTINGS]);
+  const stored = await browser.storage.local.get([VIM_NAVIGATION_KEY, ...DISPLAY_MODE_KEYS]);
+  const mode = displayModeOf(stored);
   await browser.contextMenus.removeAll();
-  for (const setting of MENU_SETTINGS) {
+  browser.contextMenus.create({
+    id: VIM_NAVIGATION_KEY,
+    type: 'checkbox',
+    title: browser.i18n.getMessage(VIM_NAVIGATION_KEY),
+    contexts: ['action'],
+    checked: isSettingOn(VIM_NAVIGATION_KEY, stored[VIM_NAVIGATION_KEY]),
+  });
+  for (const choice of DISPLAY_MODES) {
     browser.contextMenus.create({
-      id: setting,
-      type: 'checkbox',
-      title: browser.i18n.getMessage(setting),
+      id: choice,
+      type: 'radio',
+      title: browser.i18n.getMessage(choice),
       contexts: ['action'],
-      checked: isSettingOn(setting, stored[setting]),
+      checked: choice === mode,
     });
   }
 }
@@ -282,9 +292,14 @@ export default defineBackground(() => {
         await applyToOpenTabs(enabled);
       });
     }
-    if (MONOCHROME_KEY in changes) enqueue(async () => syncRegistration(await isEnabled()));
-    for (const setting of MENU_SETTINGS) {
-      if (setting in changes) void browser.contextMenus?.update(setting, { checked: isSettingOn(setting, changes[setting]?.newValue) });
+    if (DISPLAY_MODE_KEYS.some((key) => key in changes)) {
+      enqueue(async () => {
+        await syncRegistration(await isEnabled());
+        if (browser.contextMenus) await browser.contextMenus.update(await displayMode(), { checked: true });
+      });
+    }
+    if (VIM_NAVIGATION_KEY in changes) {
+      void browser.contextMenus?.update(VIM_NAVIGATION_KEY, { checked: isSettingOn(VIM_NAVIGATION_KEY, changes[VIM_NAVIGATION_KEY]?.newValue) });
     }
   });
   browser.runtime.onMessage.addListener((message: unknown, sender) => {
@@ -302,8 +317,11 @@ export default defineBackground(() => {
     if (isDisplayMessage(message)) enqueue(() => takeDisplay(message));
   });
   browser.contextMenus?.onClicked.addListener((info) => {
-    const setting = MENU_SETTINGS.find((key) => key === info.menuItemId);
-    if (setting) void browser.storage.local.set({ [setting]: info.checked === true });
+    if (info.menuItemId === VIM_NAVIGATION_KEY) {
+      void browser.storage.local.set({ [VIM_NAVIGATION_KEY]: info.checked === true });
+    } else if (info.checked && isDisplayMode(info.menuItemId)) {
+      void browser.storage.local.set({ [DISPLAY_MODE_KEY]: info.menuItemId });
+    }
   });
   // Firefox restarts an add-on that is re-enabled or allowed into private
   // windows without firing onInstalled or onStartup, and the icon, frame and

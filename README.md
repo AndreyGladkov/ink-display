@@ -8,7 +8,7 @@ A browser extension that makes websites readable on e-ink screens.
 
 ## What it does
 
-- Turns pages pure black and white, or grayscale with readable contrast if you switch "Pure black and white" off
+- Adapts pages to pure black and white, grayscale, or Kaleido color
 - Makes dark sites light
 - Replaces shadows and gradients with plain outlines
 - Stops animations and autoplaying video
@@ -19,9 +19,11 @@ Alt+Shift+E, or a click on the toolbar icon, switches it on and off.
 
 | Setting | Default |
 | --- | --- |
-| Pure black and white | on |
+| Display mode | Pure black and white |
 | Vim navigation | off |
 | Page buttons at the bottom of the screen | off |
+
+For a color BOOX with a Kaleido screen, choose **Kaleido color (BOOX)** under **Display mode** in the extension settings or in the toolbar icon's context menu. It keeps color and maps page pixels to a 4,096-color approximation (16 levels per sRGB channel). The actual gamut depends on the device.
 
 With Vim navigation on:
 

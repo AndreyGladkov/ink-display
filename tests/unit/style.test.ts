@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { MONOCHROME_ATTR, ROOT_ATTR } from '../../lib/attributes';
+import { KALEIDO_ATTR, MONOCHROME_ATTR, ROOT_ATTR } from '../../lib/attributes';
 import { splitTopLevel } from '../../lib/css-values';
 
-const ROOT_ONLY_ATTRS = [ROOT_ATTR, MONOCHROME_ATTR];
+const ROOT_ONLY_ATTRS = [ROOT_ATTR, MONOCHROME_ATTR, KALEIDO_ATTR];
 const CUSTOM_PROPERTY = /(^|[;\s])--[\w-]+\s*:/;
 
 interface Rule {
