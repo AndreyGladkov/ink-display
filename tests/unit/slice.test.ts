@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type SliceLimits, Slicer } from '../../lib/slice';
+import { fullScanGap, type SliceLimits, Slicer } from '../../lib/slice';
 
 const LIMITS: SliceLimits = { slice: 25, chunk: 5, minSize: 50, maxSize: 2000 };
 
@@ -72,5 +72,20 @@ describe('Slicer', () => {
     );
     expect(remains).toBe(true);
     expect(fake.sizes).toHaveLength(1);
+  });
+});
+
+describe('fullScanGap', () => {
+  it('keeps the usual interval after a quick scan', () => {
+    expect(fullScanGap(0)).toBe(500);
+    expect(fullScanGap(50)).toBe(500);
+  });
+
+  it('leaves most of the time to the page after a slow scan', () => {
+    expect(fullScanGap(330)).toBe(1320);
+  });
+
+  it('never puts the next scan off for longer than three seconds', () => {
+    expect(fullScanGap(5000)).toBe(3000);
   });
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   backgroundUrls,
   colorAlpha,
+  gradientColors,
   hasDropShadow,
   hasUrlImage,
   isGradientOnly,
@@ -60,6 +61,18 @@ describe('shadowTreatment', () => {
 });
 
 describe('isGradientOnly', () => {
+  it('lists the colours of a gradient', () => {
+    expect(gradientColors('linear-gradient(to top, rgb(255, 255, 255) 35%, rgba(0, 0, 0, 0) 90%)')).toEqual([
+      'rgb(255, 255, 255)',
+      'rgba(0, 0, 0, 0)',
+    ]);
+    expect(gradientColors('radial-gradient(oklch(0.7 0.1 200 / 0.5), color(srgb 1 0 0))')).toEqual([
+      'oklch(0.7 0.1 200 / 0.5)',
+      'color(srgb 1 0 0)',
+    ]);
+    expect(gradientColors('none')).toEqual([]);
+  });
+
   it('detects gradient layers', () => {
     expect(isGradientOnly('linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))')).toBe(true);
     expect(isGradientOnly('radial-gradient(red, blue), repeating-linear-gradient(red, blue 10px)')).toBe(true);

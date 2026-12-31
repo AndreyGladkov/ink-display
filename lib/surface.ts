@@ -1,6 +1,7 @@
 import { composite, WHITE, type Rgba } from './color';
 import type { ColorResolver } from './color-resolver';
 import { hasUrlImage, isGradientOnly, isMasked } from './css-values';
+import { flatParentOf } from './shadow';
 
 interface Paint {
   background: Rgba | null;
@@ -28,7 +29,7 @@ export interface BackdropStyle {
 }
 
 const OUT_OF_FLOW = new Set(['fixed', 'absolute']);
-const BACKDROPS: Backdrop[] = ['::before', '::after'];
+export const BACKDROPS: Backdrop[] = ['::before', '::after'];
 const NO_BOX = new Set(['none', 'normal']);
 const MAX_BACKDROP_INSET_PX = 1;
 const MIN_MEDIA_SIZE = 48;
@@ -56,12 +57,6 @@ export function isMediaSized(el: Element): boolean {
 export function viewportSize(doc: Document): { width: number; height: number } {
   const { clientWidth, clientHeight } = doc.scrollingElement ?? doc.documentElement;
   return { width: clientWidth, height: clientHeight };
-}
-
-export function parentOf(el: Element): Element | null {
-  if (el.parentElement) return el.parentElement;
-  const root = el.getRootNode();
-  return root instanceof ShadowRoot ? root.host : null;
 }
 
 // Design systems such as Jenkins paint the background of a button on a
@@ -150,7 +145,7 @@ export class SurfaceReader {
 
   private composite(el: Element, layerOf: (paint: Paint) => Rgba | null): Rgba | null {
     const layers: Rgba[] = [];
-    for (let node: Element | null = el; node; node = parentOf(node)) {
+    for (let node: Element | null = el; node; node = flatParentOf(node)) {
       const paint = this.paint(node);
       if (paint.hasImage) return null;
       const layer = layerOf(paint);
@@ -171,7 +166,7 @@ export class SurfaceReader {
   }
 
   isInsideOverlay(el: Element): boolean {
-    for (let node: Element | null = el; node; node = parentOf(node)) {
+    for (let node: Element | null = el; node; node = flatParentOf(node)) {
       if (this.paint(node).overlay) return true;
     }
     return false;
@@ -179,7 +174,7 @@ export class SurfaceReader {
 
   opacity(el: Element): number {
     let opacity = 1;
-    for (let node: Element | null = el; node; node = parentOf(node)) {
+    for (let node: Element | null = el; node; node = flatParentOf(node)) {
       opacity *= this.paint(node).opacity;
     }
     return opacity;
@@ -194,10 +189,13 @@ export class SurfaceReader {
     );
   }
 
-  private coversViewport(el: Element): boolean {
+  // The viewport is told in whole pixels and may be a fraction of one narrower,
+  // as on a phone whose screen is 370.8 pixels wide.
+  isSpreadOverViewport(el: Element, style: CSSStyleDeclaration): boolean {
+    if (!OUT_OF_FLOW.has(style.position)) return false;
     const { width, height } = el.getBoundingClientRect();
     const viewport = viewportSize(this.view.document);
-    return width >= viewport.width && height >= viewport.height;
+    return width > viewport.width - 1 && height > viewport.height - 1;
   }
 
   private paint(el: Element): Paint {
@@ -220,8 +218,7 @@ export class SurfaceReader {
           !!background &&
           background.a > 0 &&
           background.a < 1 &&
-          OUT_OF_FLOW.has(style.position) &&
-          this.coversViewport(el),
+          this.isSpreadOverViewport(el, style),
       };
       this.paints.set(el, paint);
     }

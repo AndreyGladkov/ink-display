@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>components</title>
+    <style>
+      body { margin: 16px; font: 16px sans-serif; background: #fff; color: #000; }
+      body.dark { background: #111; color: #ccc; }
+      .pill { border: 0; border-radius: 999px; padding: 8px 16px; background: rgb(229, 235, 238); color: #000; }
+    </style>
+    <script>
+      const PILL = `<style>
+        :host { display: block; margin: 8px 0; }
+        .pill { display: inline-flex; border: 0; border-radius: 999px; background: rgb(229, 235, 238); color: rgb(51, 61, 66); }
+        .pill button { border: 0; border-radius: 999px; padding: 8px; background: rgb(229, 235, 238); color: inherit; }
+        button.pill, a.pill { padding: 8px 16px; }
+        .muted { color: rgb(170, 170, 170); transition: color 300ms; }
+        .muted.strong { color: rgb(190, 190, 190); }
+      </style>`;
+      const CONTENT = `${PILL}
+        <span class="pill" id="vote"><button id="up">up</button><span id="score">63</span><button id="down">down</button></span>
+        <a class="pill" id="comments" href="#comments">9</a>
+        <slot name="repost"></slot>
+        <nested-button></nested-button>
+        <p class="muted" id="muted">4d ago</p>`;
+      const define = (name, content, mode = 'open') =>
+        customElements.define(
+          name,
+          class extends HTMLElement {
+            constructor() {
+              super();
+              const root = this.attachShadow({ mode });
+              root.innerHTML = content;
+              this.look = (id, property) => getComputedStyle(root.getElementById(id)).getPropertyValue(property);
+            }
+          },
+        );
+      define('feed-post', CONTENT);
+      define('nested-button', `${PILL}<button class="pill" id="share">share</button>`);
+      define('closed-button', `${PILL}<button class="pill" id="sealed">sealed</button>`, 'closed');
+      define('dark-button', `${PILL}<button class="pill" id="dark" style="background: rgb(20, 40, 90); color: #fff"><slot></slot></button>`);
+      const defineLate = () => define('late-button', `${PILL}<button class="pill" id="late">late</button>`);
+    </script>
+  </head>
+  <body>
+    <script>
+      document.body.className = location.hash.slice(1);
+    </script>
+    <feed-post id="post"><button class="pill" id="repost" slot="repost">repost</button></feed-post>
+    <closed-button id="closed"></closed-button>
+    <dark-button id="labelled">label</dark-button>
+    <dark-button id="wrapped"><span id="wrapped-label">label</span></dark-button>
+    <late-button id="upgraded"></late-button>
+    <div style="height: 5000px"></div>
+    <feed-post id="far"></feed-post>
+  </body>
+</html>

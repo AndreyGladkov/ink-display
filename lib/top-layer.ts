@@ -1,6 +1,5 @@
 import { htmlName } from './dom';
-import { deepestFocus } from './shadow';
-import { parentOf } from './surface';
+import { deepestFocus, parentOf } from './shadow';
 
 // A modal dialog makes everything outside it inert, popovers included, so the
 // extension's bars are placed inside the open modal dialog that holds the

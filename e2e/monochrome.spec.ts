@@ -302,3 +302,48 @@ test('draws no dotted frame around captions over a video', async ({ context, bac
   await expect(page.locator('#chapter')).toHaveAttribute('data-ink-frame', 'solid');
   for (const id of ['menu-row', 'below']) await expect(page.locator(`#${id}`)).toHaveAttribute('data-ink-frame', 'dotted');
 });
+
+const HIGHLIGHT = `
+  <div id="comment" style="position: relative; margin: 20px; width: 340px">
+    <div id="gutter" style="position: absolute; left: 0; top: 0; width: 12px; height: 60px; box-sizing: border-box; border-left: 1px solid #ccc; background: #fdf0d5"></div>
+    <div id="name" style="margin-left: 12px; height: 20px; background: #fdf0d5">name</div>
+    <div id="body" style="margin-left: 12px; height: 40px; background: #fdf0d5">body</div>
+    <div id="actions" style="position: relative; margin-left: 12px; height: 20px; background: #fdf0d5">
+      <div id="corner" style="position: absolute; left: -12px; top: 0; width: 12px; height: 20px; box-sizing: border-box; border-left: 1px solid #ccc; background: #fdf0d5"></div>
+      <div id="badge" style="position: absolute; right: 4px; top: 4px; width: 30px; height: 12px; background: #fdf0d5">new</div>
+    </div>
+    <button id="less" style="float: left; width: 40px; height: 20px; border: 0; background: #ddd">-</button>
+    <button id="more" style="float: left; width: 40px; height: 20px; border: 0; background: #ddd">+</button>
+  </div>`;
+
+test('frames the blocks of one highlight as a whole', async ({ context, background }) => {
+  await setMonochrome(background, true);
+  const page = await openMonochrome(open(context, 'monochrome.html'));
+  await page.evaluate((html) => document.body.insertAdjacentHTML('afterbegin', html), HIGHLIGHT);
+  const expectOneFrame = async () => {
+    await expect(page.locator('#gutter')).toHaveAttribute('data-ink-frame', 'top');
+    await expect(page.locator('#name')).toHaveAttribute('data-ink-frame', 'top right');
+    await expect(page.locator('#body')).toHaveAttribute('data-ink-frame', 'right');
+    await expect(page.locator('#actions')).toHaveAttribute('data-ink-frame', 'right bottom');
+    await expect(page.locator('#corner')).toHaveAttribute('data-ink-frame', 'bottom');
+    await expect(page.locator('#badge')).not.toHaveAttribute('data-ink-frame');
+  };
+  await expectOneFrame();
+  expect(await style(page.locator('#name'), 'outline-style')).toBe('none');
+  expect(await style(page.locator('#name'), 'box-shadow')).toBe(`${BLACK} 0px 1px 0px 0px inset, ${BLACK} -1px 0px 0px 0px inset`);
+
+  await page.locator('#body').evaluate((el) => el.classList.add('touched'));
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expectOneFrame();
+
+  await page.locator('#name').evaluate((el) => (el.style.background = 'none'));
+  await expect(page.locator('#name')).not.toHaveAttribute('data-ink-frame');
+  await expect(page.locator('#body')).toHaveAttribute('data-ink-frame', 'top right');
+});
+
+test('keeps the border between adjoining buttons', async ({ context, background }) => {
+  await setMonochrome(background, true);
+  const page = await openMonochrome(open(context, 'monochrome.html'));
+  await page.evaluate((html) => document.body.insertAdjacentHTML('afterbegin', html), HIGHLIGHT);
+  for (const id of ['#less', '#more']) await expect(page.locator(id)).toHaveAttribute('data-ink-frame', 'solid');
+});

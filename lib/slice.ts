@@ -44,3 +44,14 @@ export class Slicer {
     return Math.min(maxSize, Math.max(minSize, fitting));
   }
 }
+
+const MIN_FULL_SCAN_GAP_MS = 500;
+const MAX_FULL_SCAN_GAP_MS = 3000;
+const GAP_PER_SCAN_TIME = 4;
+
+// A site such as Reddit loads its stylesheets one by one for half a minute,
+// each asking for a scan of the page; on a phone, where one takes a third of a
+// second, scans at a fixed interval would hold up the loading itself.
+export function fullScanGap(lastScanTook: number): number {
+  return Math.min(MAX_FULL_SCAN_GAP_MS, Math.max(MIN_FULL_SCAN_GAP_MS, lastScanTook * GAP_PER_SCAN_TIME));
+}

@@ -1,5 +1,5 @@
 import { htmlName } from './dom';
-import { parentOf } from './surface';
+import { parentOf } from './shadow';
 
 export const VIM_NAVIGATION_KEY = 'vimNavigation';
 

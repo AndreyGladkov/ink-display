@@ -596,6 +596,25 @@ test('replaces blurred shadows with a ring and drops the rest', async ({ context
   expect(await style(page.locator('#drop'), 'filter')).toBe('none');
 });
 
+for (const [name, stops, kept] of [
+  ['fades from white', 'rgb(255, 255, 255) 35%, rgba(0, 0, 0, 0) 90%', true],
+  ['only dims the page', 'rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0)', false],
+] as const) {
+  test(`${kept ? 'keeps' : 'removes'} the gradient of a layer over the page that ${name}`, async ({ context }) => {
+    const page = await open(context, 'basic.html');
+    await page.evaluate((colors) => {
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        `<div id="layer" style="position: fixed; left: 0; top: 0; width: calc(100% - 0.2px); height: 100%; background-image: linear-gradient(to top, ${colors})"></div>
+        <p id="scanned" style="background-image: linear-gradient(red, blue)">scanned</p>`,
+      );
+    }, stops);
+    await expect(page.locator('#scanned')).toHaveAttribute('data-ink-gradient', 'background');
+    if (kept) await expect(page.locator('#layer')).not.toHaveAttribute('data-ink-gradient');
+    else await expect(page.locator('#layer')).toHaveAttribute('data-ink-gradient', 'background');
+  });
+}
+
 test('removes gradients and keeps the text readable', async ({ context }) => {
   const page = await open(context, 'basic.html');
   await expect(page.locator('#gradient')).toHaveAttribute('data-ink-gradient', 'background');

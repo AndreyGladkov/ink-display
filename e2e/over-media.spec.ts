@@ -142,3 +142,47 @@ for (const [name, vanish] of Object.entries({
     await expect(plate).toHaveAttribute('data-ink-frame', 'dotted');
   });
 }
+
+for (const backing of ['transparent', 'black']) {
+  test(`leaves the controls inside the components of a player on a ${backing} block as drawn for the picture`, async ({ context, background }) => {
+    await setMonochrome(background, true);
+    const page = await open(context, 'monochrome.html');
+    await page.evaluate(({ glyph, backing }) => {
+      const define = (name: string, content: string): void =>
+        customElements.define(
+          name,
+          class extends HTMLElement {
+            connectedCallback(): void {
+              this.attachShadow({ mode: 'open' }).innerHTML = content;
+            }
+          },
+        );
+      const svg = (id: string, attributes = '') =>
+        `<svg id="${id}" width="24" height="24" viewBox="0 0 24 24" ${attributes} style="color: #fff; fill: #fff">${glyph}</svg>`;
+      define(
+        'x-controls',
+        `<div id="scrim" style="position: absolute; inset: 0; background-image: linear-gradient(to top, rgba(0, 0, 0, 0.4) 40px, transparent)"></div>
+        <div style="position: absolute; left: 0; bottom: 0; width: 100%">
+          <button style="border: 0; background: none">${svg('play')}${svg('pause', 'display="none"')}<svg id="logo" width="24" height="24" viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="#fff"/></svg></button>
+          <div id="track" style="width: 95px; height: 4px; background: rgb(67, 67, 67)"><div style="width: 30px; height: 4px; background: #fff"></div></div>
+          <span id="time" style="color: #fff">0:00</span>
+          <span id="badge" style="color: #fff; background: rgba(0, 0, 0, 0.55)">LIVE</span></div>`,
+      );
+      define(
+        'x-player',
+        `<video style="width: 100%; height: 100%; background: #000"></video><x-controls style="position: absolute; inset: 0"></x-controls>`,
+      );
+      document.body.insertAdjacentHTML(
+        'afterbegin',
+        `<div style="width: 400px; background: ${backing}"><x-player style="display: block; position: relative; width: 400px; height: 300px"></x-player></div><p id="scanned" style="background: #ddd">scanned</p>`,
+      );
+    }, { glyph: GLYPH, backing });
+    await expect(page.locator('#badge')).toHaveAttribute('data-ink-fix', 'ink');
+    expect(await style(page.locator('#badge'), 'background-color')).toBe(WHITE);
+    for (const id of ['play', 'pause', 'time']) await expect(page.locator(`#${id}`)).not.toHaveAttribute('data-ink-fix');
+    for (const id of ['play', 'pause', 'logo']) await expect(page.locator(`#${id}`)).not.toHaveAttribute('data-ink-icon');
+    expect(await style(page.locator('#time'), 'color')).toBe(WHITE);
+    expect(await style(page.locator('#track'), 'background-color')).toBe('rgb(67, 67, 67)');
+    expect(await style(page.locator('#scrim'), 'background-image')).toContain('linear-gradient');
+  });
+}

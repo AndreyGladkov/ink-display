@@ -1,4 +1,4 @@
-import { parentOf } from './surface';
+import { parentOf } from './shadow';
 import { layerParent } from './top-layer';
 import { currentPage, type Edge, jumpTo, pageScroller, turnWholePage } from './vim';
 

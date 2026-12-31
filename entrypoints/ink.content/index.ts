@@ -1,4 +1,5 @@
 import './style.css';
+import documentStyle from './style.css?raw';
 import { browser } from 'wxt/browser';
 import { type Adapter, createAdapter } from '@/lib/adapter';
 import { MONOCHROME_KEY } from '@/lib/attributes';
@@ -15,7 +16,7 @@ export default defineContentScript({
     const key = Symbol.for(ADAPTER_KEY);
     let adapter = scope[key] as Adapter | undefined;
     if (!adapter?.isAlive()) {
-      const created = createAdapter(document, () => browser.runtime?.id !== undefined);
+      const created = createAdapter(document, documentStyle, () => browser.runtime?.id !== undefined);
       void browser.storage.local.get(MONOCHROME_KEY).then((stored) => created.setMonochrome(isSettingOn(MONOCHROME_KEY, stored[MONOCHROME_KEY])));
       browser.storage.onChanged.addListener((changes, area) => {
         const change = changes[MONOCHROME_KEY];

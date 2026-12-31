@@ -71,6 +71,11 @@ export function isGradientOnly(backgroundImage: string): boolean {
   return splitTopLevel(backgroundImage).every((layer) => /gradient\(/.test(layer));
 }
 
+// Computed values spell every colour of a gradient as a function.
+export function gradientColors(backgroundImage: string): string[] {
+  return backgroundImage.match(/\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)/g) ?? [];
+}
+
 export function backgroundUrls(backgroundImage: string): string[] {
   return [...backgroundImage.matchAll(/url\(\s*(["']?)(.*?)\1\s*\)/g)].map((match) => match[2]!);
 }

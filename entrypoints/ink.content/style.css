@@ -220,6 +220,64 @@ html[data-ink-display][data-ink-monochrome] [data-ink-frame='solid'] {
   outline-style: solid !important;
 }
 
+/* One frame around several blocks: each draws the sides it has on the outside.
+   An outline has no sides of its own. */
+html[data-ink-display][data-ink-monochrome] [data-ink-frame='top'] {
+  box-shadow: inset 0 1px var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-frame='right'] {
+  box-shadow: inset -1px 0 var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-frame='bottom'] {
+  box-shadow: inset 0 -1px var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-frame='left'] {
+  box-shadow: inset 1px 0 var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-frame='top right'] {
+  box-shadow: inset 0 1px var(--ink-display-ink), inset -1px 0 var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-frame='top bottom'] {
+  box-shadow: inset 0 1px var(--ink-display-ink), inset 0 -1px var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-frame='top left'] {
+  box-shadow: inset 0 1px var(--ink-display-ink), inset 1px 0 var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-frame='right bottom'] {
+  box-shadow: inset -1px 0 var(--ink-display-ink), inset 0 -1px var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-frame='right left'] {
+  box-shadow: inset -1px 0 var(--ink-display-ink), inset 1px 0 var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-frame='bottom left'] {
+  box-shadow: inset 0 -1px var(--ink-display-ink), inset 1px 0 var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-frame='top right bottom'] {
+  box-shadow: inset 0 1px var(--ink-display-ink), inset -1px 0 var(--ink-display-ink), inset 0 -1px var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-frame='top right left'] {
+  box-shadow: inset 0 1px var(--ink-display-ink), inset -1px 0 var(--ink-display-ink), inset 1px 0 var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-frame='top bottom left'] {
+  box-shadow: inset 0 1px var(--ink-display-ink), inset 0 -1px var(--ink-display-ink), inset 1px 0 var(--ink-display-ink) !important;
+}
+
+html[data-ink-display][data-ink-monochrome] [data-ink-frame='right bottom left'] {
+  box-shadow: inset -1px 0 var(--ink-display-ink), inset 0 -1px var(--ink-display-ink), inset 1px 0 var(--ink-display-ink) !important;
+}
+
 html[data-ink-display][data-ink-monochrome] [data-ink-hover] {
   outline-width: 2px !important;
   outline-offset: -2px !important;
